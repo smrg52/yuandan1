@@ -1322,10 +1322,16 @@
 
                     const phi = Math.acos(-1 + (2 * idx + 1) / count);
                     const thetaScatter = Math.sqrt(count * Math.PI) * phi;
-                    const rScatter = 11.5 + (idx % 3) * 1.8;
-                    card.userData.scatterPos.set(rScatter * Math.cos(thetaScatter) * Math.sin(phi), rScatter * Math.cos(phi) + 2.0, rScatter * Math.sin(thetaScatter) * Math.sin(phi));
+                    const isPortrait = window.innerHeight > window.innerWidth;
+                    // 收拢散开半径，避免竖屏手机上照片飞出屏幕两侧
+                    const rScatter = (isPortrait ? 6.8 : 9.2) + (idx % 3) * (isPortrait ? 0.9 : 1.4);
+                    card.userData.scatterPos.set(
+                        rScatter * Math.cos(thetaScatter) * Math.sin(phi),
+                        rScatter * Math.cos(phi) * 0.78 + 1.8,
+                        rScatter * Math.sin(thetaScatter) * Math.sin(phi)
+                    );
                     dummy.position.copy(card.userData.scatterPos);
-                    dummy.lookAt(0, 2.0, 0);
+                    dummy.lookAt(0, 1.8, 0);
                     dummy.rotateY(Math.PI);
                     card.userData.scatterQuat.copy(dummy.quaternion);
 
@@ -1399,6 +1405,9 @@
                     this.cameraTargetSpherical.theta = 0;
                     this.cameraTargetSpherical.phi = Math.PI * 0.48;
                     this.cameraTargetSpherical.radius = window.innerHeight > window.innerWidth ? 30 : 24;
+                } else if (newMode === 'SCATTER') {
+                    // 散开星云时拉到黄金观赏视距，完整容纳所有照片
+                    this.cameraTargetSpherical.radius = window.innerHeight > window.innerWidth ? 34 : 28;
                 } else if (newMode === 'EGG') {
                     this.cameraTargetSpherical.radius = window.innerHeight > window.innerWidth ? 44 : 36;
                 }
