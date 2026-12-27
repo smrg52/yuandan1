@@ -450,7 +450,7 @@
                     <div class="gesture-tips">
                         <div>✊ 握拳: 聚成金蛋</div>
                         <div>🖐️ 张开: 星云散开</div>
-                        <div>👌 捏合: 抓取最近照片</div>
+                        <div>👌 捏合: 随机抓取照片</div>
                         <div>👋 挥手: 加速旋转</div>
                     </div>
                 </div>
@@ -1364,6 +1364,18 @@
                 return closestIdx;
             }
 
+            // 随机抓取一张照片（尽量避免和上一张重复）
+            getRandomPhotoIndex() {
+                const len = this.photoCards.length;
+                if (len === 0) return -1;
+                if (len === 1) return 0;
+                let nextIdx = Math.floor(Math.random() * len);
+                if (nextIdx === APP_STATE.focusedPhotoIndex) {
+                    nextIdx = (nextIdx + 1) % len;
+                }
+                return nextIdx;
+            }
+
             // 重头开始播放元旦金蛋开场动画（粒子散开 -> 金光螺旋勾勒 -> 烟花绽放）
             replayEggIntro() {
                 this.elapsedSeq = 0;
@@ -1392,7 +1404,7 @@
                 if (newMode === 'FOCUS') {
                     if (this.photoCards.length === 0) return;
                     if (APP_STATE.mode !== 'FOCUS') APP_STATE.previousMode = APP_STATE.mode;
-                    APP_STATE.focusedPhotoIndex = photoIndex >= 0 ? photoIndex : this.getClosestPhotoIndex();
+                    APP_STATE.focusedPhotoIndex = photoIndex >= 0 ? photoIndex : this.getRandomPhotoIndex();
                     document.getElementById('focus-overlay-controls').classList.remove('hidden');
                 } else {
                     APP_STATE.focusedPhotoIndex = -1;
@@ -1405,6 +1417,7 @@
                     this.cameraTargetSpherical.theta = 0;
                     this.cameraTargetSpherical.phi = Math.PI * 0.48;
                     this.cameraTargetSpherical.radius = window.innerHeight > window.innerWidth ? 30 : 24;
+                    this.mainGroup.updateMatrixWorld(true);
                 } else if (newMode === 'SCATTER') {
                     // 散开星云时拉到黄金观赏视距，完整容纳所有照片
                     this.cameraTargetSpherical.radius = window.innerHeight > window.innerWidth ? 34 : 28;
@@ -1459,6 +1472,7 @@
                 const rect = this.renderer.domElement.getBoundingClientRect();
                 this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
                 this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+                this.mainGroup.updateMatrixWorld(true);
                 this.raycaster.setFromCamera(this.pointer, this.camera);
                 const intersects = this.raycaster.intersectObjects(this.photoCards, false);
                 if (intersects.length > 0) {
@@ -1767,9 +1781,9 @@
                 if (now - this.lastGestureTime < 650) return;
 
                 if (detected === 'PINCH') {
-                    if (this.badgeEl) this.badgeEl.textContent = '👌 捏合：抓取最近照片';
+                    if (this.badgeEl) this.badgeEl.textContent = '👌 捏合：随机抓取照片';
                     if (APP_STATE.mode !== 'FOCUS') {
-                        this.sceneApp.setMode('FOCUS', this.sceneApp.getClosestPhotoIndex());
+                        this.sceneApp.setMode('FOCUS', this.sceneApp.getRandomPhotoIndex());
                         this.lastGestureTime = now;
                     }
                 } else if (detected === 'FIST') {
@@ -1853,7 +1867,14 @@
                     sceneApp.replayEggIntro();
                 });
                 document.getElementById('mode-scatter').addEventListener('click', () => sceneApp.setMode('SCATTER'));
-                document.getElementById('mode-wall').addEventListener('click', () => sceneApp.setMode('PHOTO_WALL'));
+                document.getElementById('mode-wall').addEventListener('click', () => {
+                    if (APP_STATE.mode === 'PHOTO_WALL') {
+                        sceneApp.setMode('EGG');
+                        showToast('🥚 照片已返回元旦金蛋');
+                    } else {
+                        sceneApp.setMode('PHOTO_WALL');
+                    }
+                });
                 document.getElementById('btn-fireworks').addEventListener('click', () => sceneApp.launchFireworkShow());
                 document.getElementById('btn-exit-focus').addEventListener('click', () => sceneApp.setMode(APP_STATE.previousMode || 'EGG'));
 
