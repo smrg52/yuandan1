@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Happy Merry Christmas</title>
-    
+    <title>Happy New Year 2027</title>
+
     <!-- 原生内联样式：不依赖外部 Tailwind CDN，在微信与任意弱网环境下布局 100% 精准不乱 -->
     <style>
         * {
@@ -20,7 +20,7 @@
             height: 100%;
             overflow: hidden;
             overscroll-behavior: none;
-            background: #000000;
+            background: radial-gradient(circle at 50% 45%, #160d0b 0%, #090505 55%, #020101 100%);
             font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
             color: #fffbeb;
         }
@@ -30,6 +30,7 @@
             width: 100%;
             height: 100%;
             z-index: 1;
+            touch-action: none;
         }
         canvas {
             display: block;
@@ -57,10 +58,10 @@
             transform: translateX(-50%) translateY(0);
         }
         .toast-inner {
-            background: rgba(24, 14, 18, 0.78);
+            background: rgba(24, 12, 14, 0.82);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(251, 191, 36, 0.4);
+            border: 1px solid rgba(251, 191, 36, 0.45);
             padding: 8px 18px;
             border-radius: 999px;
             font-size: 13px;
@@ -68,7 +69,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
             white-space: nowrap;
         }
         .toast-dot {
@@ -107,11 +108,11 @@
             gap: 10px;
         }
         .glass-gold {
-            background: rgba(22, 14, 18, 0.65);
+            background: rgba(24, 12, 16, 0.68);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(251, 191, 36, 0.3);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 235, 175, 0.15);
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 235, 175, 0.16);
         }
         .title-card {
             pointer-events: auto;
@@ -161,7 +162,7 @@
             align-items: flex-end;
             gap: 8px;
             margin-left: auto;
-            margin-top: 10px;
+            margin-top: 6px;
             position: relative;
             z-index: 35;
         }
@@ -171,7 +172,7 @@
             gap: 8px;
         }
         .glass-btn {
-            background: rgba(28, 18, 22, 0.72);
+            background: rgba(28, 16, 20, 0.72);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(251, 191, 36, 0.32);
@@ -214,7 +215,8 @@
             background: #34d399;
             box-shadow: 0 0 8px #34d399;
         }
-/* 摄像头手势预览卡片：高度保持不变，横向加宽至 156px */
+
+        /* 摄像头手势预览卡片 */
         #camera-panel {
             position: fixed;
             top: 10px;
@@ -222,7 +224,7 @@
             z-index: 30;
             border-radius: 10px;
             padding: 5px;
-            width: 156px;
+            width: 172px;
             background: rgba(18, 12, 16, 0.92);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
         }
@@ -275,8 +277,12 @@
         #btn-exit-focus {
             padding: 10px 20px;
             border-radius: 999px;
-            }
-        /* 底部控制台：整体紧凑缩小，留出更大视野欣赏圣诞树 */
+            color: #fef3c7;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* 底部控制台 */
         .bottom-footer {
             display: flex;
             flex-direction: column;
@@ -310,7 +316,7 @@
         }
         .footer-hint {
             font-size: 10px;
-            color: rgba(254, 243, 199, 0.6);
+            color: rgba(254, 243, 199, 0.62);
             text-align: center;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
         }
@@ -320,7 +326,7 @@
         }
     </style>
 
-    <!-- Three.js 国内极速多节点异步加载 (秒开不阻塞) -->
+    <!-- Three.js 国内极速多节点异步加载 -->
     <script>
         window.__threeReadyCallbacks = [];
         window.onThreeReady = function(cb) {
@@ -357,9 +363,7 @@
                     if (window.THREE) {
                         window.__threeReadyCallbacks.forEach(fn => fn());
                         window.__threeReadyCallbacks = [];
-                    } else {
-                        tryNext();
-                    }
+                    } else tryNext();
                 };
                 script.onerror = tryNext;
                 document.head.appendChild(script);
@@ -368,20 +372,18 @@
         })();
     </script>
 
-    <!-- MediaPipe Hands 手势识别 (国内淘宝镜像 + 多源极速加载) -->
+    <!-- MediaPipe Hands 手势识别 (多源极速加载) -->
     <script>
         window.__mpLoadingPromise = null;
         window.ensureMediaPipeLoaded = function() {
             if (window.Hands) return Promise.resolve(true);
             if (window.__mpLoadingPromise) return window.__mpLoadingPromise;
-
             const sources = [
                 'https://registry.npmmirror.com/@mediapipe/hands/0.4.1646424915/files/hands.js',
                 'https://cdn.bootcdn.net/ajax/libs/mediapipe-hands/0.4.1646424915/hands.min.js',
                 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.js',
                 'https://unpkg.com/@mediapipe/hands@0.4.1646424915/hands.js'
             ];
-
             window.__mpLoadingPromise = new Promise((resolve) => {
                 let i = 0;
                 const tryLoad = () => {
@@ -402,28 +404,23 @@
 </head>
 <body>
 
-    <!-- 3D 渲染画布容器 -->
     <div id="canvas-container"></div>
 
-    <!-- 顶部状态提示 Toast -->
     <div id="toast-banner">
         <div class="toast-inner">
             <span class="toast-dot"></span>
-            <span id="toast-text">圣诞魔法已就绪</span>
+            <span id="toast-text">2027 元旦星河已就绪</span>
         </div>
     </div>
 
-    <!-- 主 UI 交互层 -->
     <div id="ui-wrapper">
-        
-        <!-- 顶部栏：标题 & 右侧工具 -->
         <header class="top-header">
             <div id="title-card-box" class="ui-layer ui-hideable glass-gold title-card" title="点击可直接修改标题文字">
-                <span class="title-icon">🎄</span>
+                <span class="title-icon">🎆</span>
                 <div>
-                    <h1 id="main-title-text" class="gold-title">Happy Merry Christmas</h1>
-                    <p id="sub-title-text" class="sub-title">愿星河常亮，岁岁年年 </p>
-                     <p id="sub-title-text" class="sub-title">拖拽移动/点击放大照片</p>
+                    <h1 id="main-title-text" class="gold-title">Happy New Year 2027</h1>
+                    <p id="sub-title-text" class="sub-title">岁序更新，万象启新，愿星河常亮</p>
+                    <p id="sub-title-hint" class="sub-title">拖拽移动 / 点击放大照片</p>
                 </div>
             </div>
 
@@ -445,71 +442,66 @@
                     </button>
                 </div>
 
-                <!-- 摄像头手势预览卡片 (默认严格隐藏) -->
                 <div id="camera-panel" class="ui-layer ui-hideable hidden glass-gold">
                     <div class="video-box">
                         <video id="webcam-video" playsinline muted></video>
                         <div id="gesture-badge">等待识别手势...</div>
                     </div>
                     <div class="gesture-tips">
-                        <div>✊ 握拳: 圣诞树</div>
+                        <div>✊ 握拳: 聚成金蛋</div>
                         <div>🖐️ 张开: 星云散开</div>
-                        <div>👌 捏合: 抓取照片</div>
+                        <div>👌 捏合: 抓取最近照片</div>
                         <div>👋 挥手: 加速旋转</div>
                     </div>
                 </div>
             </div>
         </header>
 
-        <!-- 中央聚焦返回按钮 -->
         <div id="focus-overlay-controls" class="ui-layer ui-hideable hidden">
             <button id="btn-exit-focus" class="glass-gold">
                 ✨ 返回星河全景 (点击空白处 / ESC)
             </button>
         </div>
 
-        <!-- 底部控制台 -->
         <footer class="ui-layer ui-hideable bottom-footer">
             <div class="glass-gold dock-bar">
-                <button id="mode-tree" data-mode="TREE" class="mode-btn glass-btn active">
-                    <span>🎄</span><span>圣诞树</span>
+                <button id="mode-egg" data-mode="EGG" class="mode-btn glass-btn active">
+                    <span>🥚</span><span>元旦金蛋</span>
                 </button>
-
                 <button id="mode-scatter" data-mode="SCATTER" class="mode-btn glass-btn">
                     <span>🌌</span><span>散开星云</span>
                 </button>
-
                 <button id="mode-wall" data-mode="PHOTO_WALL" class="mode-btn glass-btn">
                     <span>🖼️</span><span>照片墙</span>
                 </button>
-
+                <button id="btn-fireworks" class="glass-btn" title="绽放元旦烟花">
+                    <span>🎆</span><span>放烟花</span>
+                </button>
                 <label for="photo-upload-input" class="glass-btn">
                     <span>📸</span><span>上传照片</span>
                     <span id="photo-count-badge" class="badge-count">6</span>
                 </label>
                 <input id="photo-upload-input" type="file" accept="image/*" multiple class="hidden">
-
                 <button id="btn-spin" class="glass-btn" title="切换自动旋转速度">
                     <span id="spin-icon">💫</span>
                     <span id="spin-label">旋转: 正常</span>
                 </button>
-
-                <button id="btn-music" class="glass-btn active">
-                    <span id="music-icon">🎶</span>
-                    <span id="music-label">播放中</span>
+                <button id="btn-music" class="glass-btn" title="点击切换音色或静音">
+                    <span id="music-icon">🎵</span>
+                    <span id="music-label">欢快新年颂</span>
                 </button>
             </div>
 
             <div class="footer-hint">
-                拖拽旋转视角 · 滚轮/双指缩放 · 点击任意拍立得卡片居中欣赏 · 按 H 隐藏界面
+                拖拽旋转视角 · 滚轮/双指缩放 · 点击任意拍立得居中欣赏 · 按 H 隐藏界面
             </div>
         </footer>
     </div>
 
     <script>
         const APP_STATE = {
-            mode: 'TREE',
-            previousMode: 'TREE',
+            mode: 'EGG',
+            previousMode: 'EGG',
             focusedPhotoIndex: -1,
             spinLevel: 1,
             uiHidden: false,
@@ -526,142 +518,220 @@
             textEl.textContent = message;
             banner.classList.add('show');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                banner.classList.remove('show');
-            }, 2800);
+            toastTimer = setTimeout(() => banner.classList.remove('show'), 2800);
         }
 
         /**
          * ----------------------------------------------------------------------------
-         * 模块 1：Web Audio API 柔和八音盒背景音乐合成器 (硬件时钟精准节拍，不随帧率变慢)
+         * 模块 1：多音色 OfflineAudioContext 离线音乐引擎 (《新年好》3 种音色无缝切换)
          * ----------------------------------------------------------------------------
          */
-        class WebAudioMusicBox {
+        class OfflineNewYearMusic {
             constructor() {
                 this.ctx = null;
-                this.isPlaying = false;
-                this.timerId = null;
-                this.noteIndex = 0;
-                this.userMuted = false;
-                this.nextNoteTime = 0;
+                this.buffer = null;
+                this.loading = null;
+                this.player = null;
+                this.muted = false;
+                this.songOffsets = [];
+                this.songs = [
+                    {
+                        name: '欢快新年颂',
+                        tempo: 280,
+                        osc: 'triangle',
+                        bassOsc: 'sine',
+                        env: { attack: 0.01, decay: 0.28, sustain: 0.14, release: 0.75 },
+                        vol: -7,
+                        bassVol: -13,
+                        octaveShift: 0,
+                        notes: [
+                            ['C4', 'C3'], ['C4', null], ['C4', 'C3'], ['G3', 'G2'], ['E4', 'C3'], ['E4', null], ['E4', 'C3'], ['C4', 'G2'],
+                            ['C4', 'C3'], ['E4', null], ['G4', 'C3'], ['G4', 'G2'], ['F4', 'F3'], ['E4', null], ['D4', 'G2'], [null, null],
+                            ['D4', 'G2'], ['E4', null], ['F4', 'F3'], ['F4', 'G2'], ['E4', 'C3'], ['D4', null], ['E4', 'C3'], ['C4', 'G2'],
+                            ['C4', 'C3'], ['E4', null], ['D4', 'G2'], ['G3', 'G2'], ['B3', 'G2'], ['D4', null], ['C4', 'C3'], [null, null]
+                        ]
+                    },
+                    {
+                        name: '梦幻八音盒',
+                        tempo: 330,
+                        osc: 'sine',
+                        bassOsc: 'triangle',
+                        env: { attack: 0.005, decay: 0.55, sustain: 0.06, release: 1.45 },
+                        vol: -5,
+                        bassVol: -16,
+                        octaveShift: 1,
+                        notes: [
+                            ['C4', 'C3'], ['C4', null], ['C4', null], ['G3', 'G2'], ['E4', 'C3'], ['E4', null], ['E4', null], ['C4', 'G2'],
+                            ['C4', 'C3'], ['E4', null], ['G4', 'C3'], ['G4', null], ['F4', 'F3'], ['E4', null], ['D4', 'G2'], [null, null],
+                            ['D4', 'G2'], ['E4', null], ['F4', 'F3'], ['F4', null], ['E4', 'C3'], ['D4', null], ['E4', 'C3'], ['C4', 'G2'],
+                            ['C4', 'C3'], ['E4', null], ['D4', 'G2'], ['G3', null], ['B3', 'G2'], ['D4', null], ['C4', 'C3'], [null, null]
+                        ]
+                    },
+                    {
+                        name: '星空竖琴版',
+                        tempo: 360,
+                        osc: 'sine',
+                        bassOsc: 'sine',
+                        env: { attack: 0.02, decay: 0.85, sustain: 0.08, release: 1.85 },
+                        vol: -6,
+                        bassVol: -14,
+                        octaveShift: 1,
+                        notes: [
+                            ['C4', 'C3'], ['C4', 'E3'], ['C4', 'G3'], ['G3', 'C4'], ['E4', 'C3'], ['E4', 'G3'], ['E4', 'C4'], ['C4', 'E3'],
+                            ['C4', 'C3'], ['E4', 'G3'], ['G4', 'C4'], ['G4', 'E3'], ['F4', 'F3'], ['E4', 'A3'], ['D4', 'G3'], [null, 'B3'],
+                            ['D4', 'G3'], ['E4', 'B3'], ['F4', 'F3'], ['F4', 'A3'], ['E4', 'C3'], ['D4', 'G3'], ['E4', 'C4'], ['C4', 'E3'],
+                            ['C4', 'C3'], ['E4', 'G3'], ['D4', 'G3'], ['G3', 'B3'], ['B3', 'D4'], ['D4', 'G3'], ['C4', 'C3'], [null, null]
+                        ]
+                    }
+                ];
+            }
 
-                const N = {
-                    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
-                    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00,
-                    REST: 0
+            shiftOctave(note, shift) {
+                if (!note || !shift) return note;
+                return note.replace(/(\d)$/, (m) => String(parseInt(m, 10) + shift));
+            }
+
+            async renderAllSongs() {
+                const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+                const sampleRate = 44100;
+                let totalMs = 0;
+                this.songOffsets = [];
+                for (const song of this.songs) {
+                    this.songOffsets.push(totalMs / 1000);
+                    totalMs += song.notes.length * song.tempo;
+                }
+                const offline = new Offline(1, Math.round(totalMs * sampleRate / 1000), sampleRate);
+                const bassEnv = { attack: 0.01, decay: 0.22, sustain: 0.05, release: 0.45 };
+
+                const addNote = (note, at, type, env, db) => {
+                    if (!note) return;
+                    const idx = 'C D EF G A B'.indexOf(note[0]);
+                    const semitones = idx - 9 + 12 * (Number(note[1]) - 4);
+                    const osc = offline.createOscillator();
+                    const gain = offline.createGain();
+                    osc.type = type;
+                    osc.frequency.value = 440 * Math.pow(2, semitones / 12);
+                    const peak = Math.pow(10, db / 20);
+                    const end = at + 0.26;
+                    gain.gain.setValueAtTime(0, at);
+                    gain.gain.linearRampToValueAtTime(peak, at + env.attack);
+                    gain.gain.setTargetAtTime(peak * env.sustain, at + env.attack, env.decay / 4);
+                    gain.gain.setTargetAtTime(0, end, env.release / 6);
+                    osc.connect(gain);
+                    gain.connect(offline.destination);
+                    osc.start(at);
+                    osc.stop(end + env.release * 1.5);
                 };
 
-                this.melody = [
-                    [N.D4, 1],
-                    [N.G4, 1], [N.G4, 0.5], [N.A4, 0.5], [N.G4, 0.5], [N.F4, 0.5],
-                    [N.E4, 1], [N.E4, 1], [N.E4, 1],
-                    [N.A4, 1], [N.A4, 0.5], [N.B4, 0.5], [N.A4, 0.5], [N.G4, 0.5],
-                    [N.F4, 1], [N.D4, 1], [N.D4, 1],
-                    [N.B4, 1], [N.B4, 0.5], [N.C5, 0.5], [N.B4, 0.5], [N.A4, 0.5],
-                    [N.G4, 1], [N.E4, 1], [N.D4, 0.5], [N.D4, 0.5],
-                    [N.E4, 1], [N.A4, 1], [N.F4, 1],
-                    [N.G4, 2], [N.REST, 1],
-                    [N.D4, 1],
-                    [N.G4, 1], [N.G4, 1], [N.G4, 1],
-                    [N.F4, 2], [N.F4, 1],
-                    [N.G4, 1], [N.F4, 1], [N.E4, 1],
-                    [N.D4, 2], [N.A4, 1],
-                    [N.B4, 1], [N.A4, 0.5], [N.A4, 0.5], [N.G4, 0.5], [N.G4, 0.5],
-                    [N.D5, 1], [N.D4, 1], [N.D4, 0.5], [N.D4, 0.5],
-                    [N.E4, 1], [N.A4, 1], [N.F4, 1],
-                    [N.G4, 2], [N.REST, 1.5]
-                ];
-                this.tempoSec = 0.46;
-            }
+                this.songs.forEach((song, i) => {
+                    song.notes.forEach(([mel, bass], j) => {
+                        const at = this.songOffsets[i] + j * song.tempo / 1000;
+                        addNote(this.shiftOctave(mel, song.octaveShift), at, song.osc, song.env, song.vol);
+                        addNote(bass, at, song.bassOsc, bassEnv, song.bassVol);
+                    });
+                });
 
-            initContext() {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) this.ctx = new AudioCtx();
+                const buffer = await offline.startRendering();
+                const pcm = buffer.getChannelData(0);
+                const fade = Math.round(sampleRate * 0.05);
+                for (let i = 0; i < fade; i++) pcm[pcm.length - 1 - i] *= i / fade;
+                let peak = 0;
+                for (let i = 0; i < pcm.length; i++) peak = Math.max(peak, Math.abs(pcm[i]));
+                if (peak > 0.72) {
+                    const scale = 0.72 / peak;
+                    for (let i = 0; i < pcm.length; i++) pcm[i] *= scale;
                 }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume().catch(() => {});
-                }
+                return buffer;
             }
 
-            playBellNoteAt(freq, durationSec, startTime) {
-                if (!this.ctx || freq <= 0) return;
-
-                const osc1 = this.ctx.createOscillator();
-                const gain1 = this.ctx.createGain();
-                osc1.type = 'sine';
-                osc1.frequency.setValueAtTime(freq, startTime);
-
-                const osc2 = this.ctx.createOscillator();
-                const gain2 = this.ctx.createGain();
-                osc2.type = 'triangle';
-                osc2.frequency.setValueAtTime(freq * 2, startTime);
-
-                gain1.gain.setValueAtTime(0.001, startTime);
-                gain1.gain.exponentialRampToValueAtTime(0.14, startTime + 0.015);
-                gain1.gain.exponentialRampToValueAtTime(0.0008, startTime + durationSec * 1.8);
-
-                gain2.gain.setValueAtTime(0.001, startTime);
-                gain2.gain.exponentialRampToValueAtTime(0.035, startTime + 0.01);
-                gain2.gain.exponentialRampToValueAtTime(0.0005, startTime + durationSec * 0.7);
-
-                osc1.connect(gain1);
-                gain1.connect(this.ctx.destination);
-                osc2.connect(gain2);
-                gain2.connect(this.ctx.destination);
-
-                osc1.start(startTime);
-                osc2.start(startTime);
-                osc1.stop(startTime + durationSec * 1.9);
-                osc2.stop(startTime + durationSec * 0.8);
+            playingIndex() {
+                if (!this.player || !this.buffer || !this.ctx) return -1;
+                const elapsed = Math.max(0, this.ctx.currentTime - this.player.start);
+                const pos = (this.player.offset + elapsed) % this.buffer.duration;
+                let idx = 0;
+                while (idx + 1 < this.songOffsets.length && pos >= this.songOffsets[idx + 1]) idx++;
+                return idx;
             }
 
-            scheduleAhead() {
-                if (!this.isPlaying) return;
-                if (this.ctx) {
-                    if (this.ctx.state === 'suspended') {
-                        this.ctx.resume().catch(() => {});
-                    }
-                    if (this.ctx.state === 'running') {
-                        if (this.nextNoteTime < this.ctx.currentTime) {
-                            this.nextNoteTime = this.ctx.currentTime + 0.05;
-                        }
-                        // 提前 0.35 秒向硬件声卡写入音符队列，主线程再忙也不会拖慢节拍
-                        while (this.nextNoteTime < this.ctx.currentTime + 0.35) {
-                            const [freq, beats] = this.melody[this.noteIndex];
-                            const durationSec = beats * this.tempoSec;
-                            this.playBellNoteAt(freq, durationSec, this.nextNoteTime);
-                            this.nextNoteTime += durationSec;
-                            this.noteIndex = (this.noteIndex + 1) % this.melody.length;
-                        }
-                    }
-                }
-                this.timerId = setTimeout(() => this.scheduleAhead(), 100);
-            }
-
-            toggle() {
-                if (this.isPlaying) {
-                    this.userMuted = true;
-                    this.stop();
-                    return false;
+            updateUI() {
+                const idx = this.playingIndex();
+                const active = idx >= 0 && this.ctx?.state === 'running';
+                const btn = document.getElementById('btn-music');
+                const icon = document.getElementById('music-icon');
+                const label = document.getElementById('music-label');
+                if (!btn || !icon || !label) return;
+                if (active) {
+                    btn.classList.add('active');
+                    icon.textContent = '🎶';
+                    label.textContent = this.songs[idx].name;
+                } else if (this.muted) {
+                    btn.classList.remove('active');
+                    icon.textContent = '🔇';
+                    label.textContent = '已静音';
                 } else {
-                    this.userMuted = false;
-                    this.start();
-                    return true;
+                    btn.classList.remove('active');
+                    icon.textContent = '🎵';
+                    label.textContent = this.songs[0].name;
                 }
             }
 
-            start() {
-                this.initContext();
-                if (this.isPlaying) return;
-                this.isPlaying = true;
-                this.nextNoteTime = this.ctx ? this.ctx.currentTime + 0.05 : 0;
-                this.scheduleAhead();
+            switchSong(index) {
+                if (!this.ctx || !this.buffer) return;
+                const now = this.ctx.currentTime;
+                if (this.player) {
+                    const { source, level } = this.player;
+                    level.gain.cancelScheduledValues(now);
+                    level.gain.setTargetAtTime(0, now, 0.01);
+                    source.stop(now + 0.09);
+                    this.player = null;
+                }
+                this.muted = index >= this.songs.length;
+                if (!this.muted) {
+                    const source = this.ctx.createBufferSource();
+                    const level = this.ctx.createGain();
+                    const start = now + 0.03;
+                    const offset = this.songOffsets[index];
+                    source.buffer = this.buffer;
+                    source.loop = true;
+                    level.gain.setValueAtTime(0, now);
+                    level.gain.linearRampToValueAtTime(1, start + 0.015);
+                    source.connect(level);
+                    level.connect(this.ctx.destination);
+                    source.onended = () => { source.disconnect(); level.disconnect(); };
+                    source.start(start, offset);
+                    this.player = { source, level, start, offset };
+                }
+                this.updateUI();
             }
 
-            stop() {
-                this.isPlaying = false;
-                clearTimeout(this.timerId);
+            async toggle(forcePlay = false) {
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtx) return;
+                        this.ctx = new AudioCtx({ latencyHint: 'playback' });
+                        this.ctx.onstatechange = () => this.updateUI();
+                        setInterval(() => { if (this.player) this.updateUI(); }, 400);
+                    }
+                    const wasPlaying = this.player && this.ctx.state === 'running';
+                    if (!forcePlay && wasPlaying) {
+                        const nextIdx = this.playingIndex() + 1;
+                        this.switchSong(nextIdx);
+                        if (nextIdx < this.songs.length) showToast(`🎶 已切换音色：${this.songs[nextIdx].name}`);
+                        else showToast('🔇 已静音');
+                        return;
+                    }
+                    if (!forcePlay) this.muted = false;
+                    if (this.muted) return;
+                    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+                    if (!this.buffer) {
+                        if (!this.loading) this.loading = this.renderAllSongs().finally(() => { this.loading = null; });
+                        this.buffer = await this.loading;
+                    }
+                    if (!this.player && !this.muted) this.switchSong(0);
+                } catch (e) {
+                    console.warn('音乐初始化失败', e);
+                }
             }
         }
 
@@ -676,13 +746,9 @@
                 canvas.width = 512;
                 canvas.height = 620;
                 const ctx = canvas.getContext('2d');
-
                 this.drawPolaroidFrame(ctx, canvas.width, canvas.height, config.caption, config.date);
 
-                const pad = 32;
-                const imgW = canvas.width - pad * 2;
-                const imgH = 440;
-
+                const pad = 32, imgW = canvas.width - pad * 2, imgH = 440;
                 ctx.save();
                 ctx.beginPath();
                 ctx.rect(pad, pad, imgW, imgH);
@@ -696,11 +762,8 @@
                 ctx.fillRect(pad, pad, imgW, imgH);
 
                 for (let i = 0; i < 28; i++) {
-                    const bx = pad + Math.random() * imgW;
-                    const by = pad + Math.random() * imgH;
-                    const br = 6 + Math.random() * 26;
                     ctx.beginPath();
-                    ctx.arc(bx, by, br, 0, Math.PI * 2);
+                    ctx.arc(pad + Math.random() * imgW, pad + Math.random() * imgH, 6 + Math.random() * 26, 0, Math.PI * 2);
                     ctx.fillStyle = `rgba(255, 240, 190, ${0.08 + Math.random() * 0.16})`;
                     ctx.fill();
                 }
@@ -709,19 +772,15 @@
                 ctx.fillStyle = '#fef3c7';
                 ctx.font = '96px serif';
                 ctx.fillText(config.emoji, canvas.width / 2, pad + 205);
-
                 ctx.font = 'bold 32px Georgia, serif';
                 ctx.fillStyle = '#fde68a';
                 ctx.fillText(config.title, canvas.width / 2, pad + 285);
-
                 ctx.font = '21px "PingFang SC", sans-serif';
                 ctx.fillStyle = 'rgba(254, 243, 199, 0.9)';
                 ctx.fillText(config.subtitle, canvas.width / 2, pad + 330);
-
                 ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
                 ctx.lineWidth = 2;
                 ctx.strokeRect(pad + 14, pad + 14, imgW - 28, imgH - 28);
-
                 ctx.restore();
 
                 const texture = new THREE.CanvasTexture(canvas);
@@ -730,18 +789,14 @@
                 return texture;
             }
 
-            static createImageCardTexture(img, caption = 'Warm Winter Memories', date = 'Dec 25, 2026') {
+            static createImageCardTexture(img, caption = 'Happy New Year 2027', date = 'Jan 01, 2027') {
                 const canvas = document.createElement('canvas');
                 canvas.width = 512;
                 canvas.height = 620;
                 const ctx = canvas.getContext('2d');
-
                 this.drawPolaroidFrame(ctx, canvas.width, canvas.height, caption, date);
 
-                const pad = 32;
-                const boxW = canvas.width - pad * 2;
-                const boxH = 440;
-
+                const pad = 32, boxW = canvas.width - pad * 2, boxH = 440;
                 ctx.save();
                 ctx.beginPath();
                 ctx.rect(pad, pad, boxW, boxH);
@@ -750,19 +805,13 @@
                 const imgRatio = img.width / img.height;
                 const boxRatio = boxW / boxH;
                 let drawW, drawH, offsetX, offsetY;
-
                 if (imgRatio > boxRatio) {
-                    drawH = boxH;
-                    drawW = boxH * imgRatio;
-                    offsetX = pad - (drawW - boxW) / 2;
-                    offsetY = pad;
+                    drawH = boxH; drawW = boxH * imgRatio;
+                    offsetX = pad - (drawW - boxW) / 2; offsetY = pad;
                 } else {
-                    drawW = boxW;
-                    drawH = boxW / imgRatio;
-                    offsetX = pad;
-                    offsetY = pad - (drawH - boxH) / 2;
+                    drawW = boxW; drawH = boxW / imgRatio;
+                    offsetX = pad; offsetY = pad - (drawH - boxH) / 2;
                 }
-
                 ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
                 ctx.restore();
 
@@ -778,20 +827,16 @@
                 paperGrad.addColorStop(1, '#faf6ee');
                 ctx.fillStyle = paperGrad;
                 ctx.fillRect(0, 0, w, h);
-
                 ctx.strokeStyle = '#efe6d5';
                 ctx.lineWidth = 4;
                 ctx.strokeRect(2, 2, w - 4, h - 4);
-
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#292524';
                 ctx.font = 'italic bold 28px Georgia, serif';
                 ctx.fillText(caption, w / 2, 535);
-
                 ctx.fillStyle = '#78716c';
                 ctx.font = '500 17px Georgia, serif';
                 ctx.fillText(date, w / 2, 578);
-
                 ctx.fillStyle = '#d97706';
                 ctx.font = '18px serif';
                 ctx.fillText('✦', 54, 556);
@@ -801,15 +846,24 @@
 
         /**
          * ----------------------------------------------------------------------------
-         * 模块 3：Three.js 3D 圣诞树与照片墙核心场景管理器
+         * 模块 3：Three.js 2027 元旦大金蛋 + 开场聚光拖尾 + 烟花绽放核心引擎
          * ----------------------------------------------------------------------------
          */
-        class ChristmasSceneApp {
+        class NewYearEggSceneApp {
             constructor(containerId) {
                 this.container = document.getElementById(containerId);
                 this.clock = new THREE.Clock();
                 this.raycaster = new THREE.Raycaster();
                 this.pointer = new THREE.Vector2();
+
+                // 复用临时对象，避免每帧 GC 抖动
+                this._dummyObj = new THREE.Object3D();
+                this._camForward = new THREE.Vector3();
+                this._focusWorldPos = new THREE.Vector3();
+                this._invMainQuat = new THREE.Quaternion();
+                this._tmpScale = new THREE.Vector3();
+                this._focusScale = new THREE.Vector3(1.58, 1.58, 1.58);
+                this._cardWorldPos = new THREE.Vector3();
 
                 const isPortrait = window.innerHeight > window.innerWidth;
                 const initialRadius = isPortrait ? 44 : 36;
@@ -826,304 +880,258 @@
                 this.ribbonPoints = null;
                 this.snowSystem = null;
                 this.starMesh = null;
+                this.fireworks = [];
+                this.elapsedSeq = 0;
+                this.introDone = false;
+                this.introTrailHistory = [];
+                this.photosInitialized = false;
 
                 this.initRendererAndScene();
                 this.initLights();
+                this.spriteTex = this.createCircleSpriteTexture();
+                this.starTex = this.createStarSpriteTexture();
                 this.buildStarrySnowfield();
-                this.buildTreeParticlesAndOrnaments();
+                this.buildIntroLightTrail();
+                this.buildEggParticlesAndOrnaments();
                 this.buildTopStar();
-                this.initDefaultPhotoCards();
                 this.bindInteractionEvents();
                 this.animate();
+
+                // 进场 0.8 秒后在后台静默懒加载照片墙
+                setTimeout(() => this.ensurePhotosLoaded(), 800);
+            }
+
+            // 数学蛋形曲线 (上小下大，底部圆润饱满)
+            eggRadiusAt(t) {
+                const clamped = Math.max(0.001, Math.min(0.999, t));
+                const u = clamped * 2 - 1; // [-1, 1], -1 为底部, 1 为顶部
+                const taper = Math.pow(Math.max(0.05, 1 - 0.34 * u), 0.72);
+                const sphere = Math.sqrt(Math.max(0, 1 - u * u));
+                return sphere * taper * 6.8;
             }
 
             initRendererAndScene() {
                 const width = this.container.clientWidth || window.innerWidth;
                 const height = this.container.clientHeight || window.innerHeight;
-
                 this.scene = new THREE.Scene();
-                this.scene.fog = new THREE.FogExp2(0x000000, 0.01);
+                this.scene.fog = new THREE.FogExp2(0x050202, 0.01);
 
                 this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 200);
                 this.camera.position.setFromSpherical(this.cameraCurrentSpherical);
                 this.camera.lookAt(0, 1.5, 0);
 
-                this.renderer = new THREE.WebGLRenderer({
-                    antialias: true,
-                    alpha: true,
-                    powerPreference: 'high-performance'
-                });
+                this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
                 this.renderer.setSize(width, height);
                 this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
                 this.renderer.toneMapping = THREE.ReinhardToneMapping;
                 this.renderer.toneMappingExposure = 1.48;
                 this.container.appendChild(this.renderer.domElement);
-
                 this.scene.add(this.mainGroup);
-                this.composer = null;
             }
 
             initLights() {
-                const ambient = new THREE.AmbientLight(0xfff1d6, 1.15);
-                this.scene.add(ambient);
-
-                const topGoldLight = new THREE.PointLight(0xffd700, 3.6, 55);
-                topGoldLight.position.set(0, 11.5, 0);
-                this.scene.add(topGoldLight);
-
-                const frontFestiveLight = new THREE.PointLight(0xffb703, 2.4, 50);
-                frontFestiveLight.position.set(0, 4, 16);
-                this.scene.add(frontFestiveLight);
-
-                const warmKeyLight = new THREE.DirectionalLight(0xffe8b3, 1.65);
-                warmKeyLight.position.set(12, 18, 16);
-                this.scene.add(warmKeyLight);
-
-                const festiveRedRim = new THREE.DirectionalLight(0xff6b6b, 0.85);
-                festiveRedRim.position.set(-14, 8, -12);
-                this.scene.add(festiveRedRim);
+                this.scene.add(new THREE.AmbientLight(0xfff1d6, 1.15));
+                const topGold = new THREE.PointLight(0xffd700, 3.6, 55);
+                topGold.position.set(0, 12, 0);
+                this.scene.add(topGold);
+                const frontLight = new THREE.PointLight(0xffb703, 2.5, 50);
+                frontLight.position.set(0, 4, 16);
+                this.scene.add(frontLight);
+                const rimRed = new THREE.DirectionalLight(0xff4d6d, 0.95);
+                rimRed.position.set(-14, 8, -12);
+                this.scene.add(rimRed);
             }
 
             createCircleSpriteTexture() {
-                const canvas = document.createElement('canvas');
-                canvas.width = 64;
-                canvas.height = 64;
-                const ctx = canvas.getContext('2d');
-                const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-                grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-                grad.addColorStop(0.35, 'rgba(255, 245, 210, 0.85)');
-                grad.addColorStop(0.7, 'rgba(251, 191, 36, 0.25)');
-                grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                ctx.fillStyle = grad;
+                const c = document.createElement('canvas');
+                c.width = 64; c.height = 64;
+                const ctx = c.getContext('2d');
+                const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+                g.addColorStop(0, 'rgba(255, 255, 255, 1)');
+                g.addColorStop(0.35, 'rgba(255, 245, 210, 0.85)');
+                g.addColorStop(0.7, 'rgba(251, 191, 36, 0.25)');
+                g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = g;
                 ctx.fillRect(0, 0, 64, 64);
-                return new THREE.CanvasTexture(canvas);
+                return new THREE.CanvasTexture(c);
+            }
+
+            createStarSpriteTexture() {
+                const c = document.createElement('canvas');
+                c.width = 128; c.height = 128;
+                const ctx = c.getContext('2d');
+                const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+                g.addColorStop(0, 'rgba(255,255,255,1)');
+                g.addColorStop(0.2, 'rgba(255,248,210,0.92)');
+                g.addColorStop(0.45, 'rgba(255,215,120,0.22)');
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, 128, 128);
+                ctx.save();
+                ctx.translate(64, 64);
+                for (let i = 0; i < 2; i++) {
+                    ctx.rotate(i * Math.PI / 2);
+                    const beam = ctx.createLinearGradient(-60, 0, 60, 0);
+                    beam.addColorStop(0, 'rgba(255,255,255,0)');
+                    beam.addColorStop(0.5, 'rgba(255,255,255,0.95)');
+                    beam.addColorStop(1, 'rgba(255,255,255,0)');
+                    ctx.fillStyle = beam;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 60, 2.8, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+                return new THREE.CanvasTexture(c);
+            }
+
+            buildIntroLightTrail() {
+                this.introCoreSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+                    map: this.starTex, color: 0xfffbeb, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending
+                }));
+                this.mainGroup.add(this.introCoreSprite);
+
+                this.introTrailSprites = [];
+                for (let i = 0; i < 16; i++) {
+                    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+                        map: this.spriteTex, color: 0xfde68a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending
+                    }));
+                    this.mainGroup.add(sp);
+                    this.introTrailSprites.push(sp);
+                }
             }
 
             buildStarrySnowfield() {
-                const snowCount = 1100;
-                const positions = new Float32Array(snowCount * 3);
-                const velocities = new Float32Array(snowCount);
-
-                for (let i = 0; i < snowCount; i++) {
-                    positions[i * 3] = (Math.random() - 0.5) * 90;
-                    positions[i * 3 + 1] = (Math.random() - 0.5) * 60 + 5;
-                    positions[i * 3 + 2] = (Math.random() - 0.5) * 90;
-                    velocities[i] = 0.015 + Math.random() * 0.035;
+                const count = 1100;
+                const pos = new Float32Array(count * 3);
+                const vel = new Float32Array(count);
+                for (let i = 0; i < count; i++) {
+                    pos[i * 3] = (Math.random() - 0.5) * 90;
+                    pos[i * 3 + 1] = (Math.random() - 0.5) * 60 + 5;
+                    pos[i * 3 + 2] = (Math.random() - 0.5) * 90;
+                    vel[i] = 0.015 + Math.random() * 0.032;
                 }
-
                 const geo = new THREE.BufferGeometry();
-                geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-                geo.userData.velocities = velocities;
-
-                const mat = new THREE.PointsMaterial({
-                    size: 0.72,
-                    map: this.createCircleSpriteTexture(),
-                    color: 0xffffff,
-                    transparent: true,
-                    opacity: 0.9,
-                    depthWrite: false,
-                    blending: THREE.AdditiveBlending
-                });
-
-                this.snowSystem = new THREE.Points(geo, mat);
+                geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+                geo.userData.velocities = vel;
+                this.snowSystem = new THREE.Points(geo, new THREE.PointsMaterial({
+                    size: 0.7, map: this.spriteTex, color: 0xfff3c4, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending
+                }));
                 this.scene.add(this.snowSystem);
             }
 
-            buildTreeParticlesAndOrnaments() {
-                const spriteTex = this.createCircleSpriteTexture();
-                const treeHeight = 16.5;
-                const baseRadius = 6.6;
+            buildEggParticlesAndOrnaments() {
+                const eggHeight = 16.0;
                 const yOffset = -6.5;
-
-                const particleCount = 2800;
-                const treePositions = new Float32Array(particleCount * 3);
-                const scatterPositions = new Float32Array(particleCount * 3);
-                const currentPositions = new Float32Array(particleCount * 3);
-                const colors = new Float32Array(particleCount * 3);
+                const count = 2800;
+                const eggPos = new Float32Array(count * 3);
+                const scatterPos = new Float32Array(count * 3);
+                const currPos = new Float32Array(count * 3);
+                const colors = new Float32Array(count * 3);
 
                 const palette = [
-                    new THREE.Color(0x10b981),
-                    new THREE.Color(0x059669),
                     new THREE.Color(0xffd700),
                     new THREE.Color(0xfbbf24),
                     new THREE.Color(0xfef08a),
-                    new THREE.Color(0xef4444)
+                    new THREE.Color(0xe11d48),
+                    new THREE.Color(0xfb7185),
+                    new THREE.Color(0xff9f1c)
                 ];
 
-                for (let i = 0; i < particleCount; i++) {
-                    const progress = Math.pow(Math.random(), 0.85);
-                    const y = progress * treeHeight + yOffset;
-                    const maxR = (1 - progress) * baseRadius;
-                    const r = maxR * (0.35 + 0.65 * Math.sqrt(Math.random()));
+                for (let i = 0; i < count; i++) {
+                    const t = Math.pow(Math.random(), 0.92);
+                    const y = t * eggHeight + yOffset;
+                    const shellR = this.eggRadiusAt(t);
+                    const r = shellR * (0.86 + 0.14 * Math.random());
                     const angle = Math.random() * Math.PI * 2;
+                    const tx = Math.cos(angle) * r, tz = Math.sin(angle) * r;
 
-                    const tx = Math.cos(angle) * r;
-                    const tz = Math.sin(angle) * r;
-
-                    treePositions[i * 3] = tx;
-                    treePositions[i * 3 + 1] = y;
-                    treePositions[i * 3 + 2] = tz;
+                    eggPos[i * 3] = tx; eggPos[i * 3 + 1] = y; eggPos[i * 3 + 2] = tz;
 
                     const sPhi = Math.acos(2 * Math.random() - 1);
                     const sTheta = Math.random() * Math.PI * 2;
-                    const sRadius = 9 + Math.random() * 16;
-                    scatterPositions[i * 3] = sRadius * Math.sin(sPhi) * Math.cos(sTheta);
-                    scatterPositions[i * 3 + 1] = sRadius * Math.cos(sPhi) + 2;
-                    scatterPositions[i * 3 + 2] = sRadius * Math.sin(sPhi) * Math.sin(sTheta);
+                    const sR = 9 + Math.random() * 16;
+                    scatterPos[i * 3] = sR * Math.sin(sPhi) * Math.cos(sTheta);
+                    scatterPos[i * 3 + 1] = sR * Math.cos(sPhi) + 2;
+                    scatterPos[i * 3 + 2] = sR * Math.sin(sPhi) * Math.sin(sTheta);
 
-                    currentPositions[i * 3] = tx;
-                    currentPositions[i * 3 + 1] = y;
-                    currentPositions[i * 3 + 2] = tz;
+                    currPos[i * 3] = scatterPos[i * 3];
+                    currPos[i * 3 + 1] = scatterPos[i * 3 + 1];
+                    currPos[i * 3 + 2] = scatterPos[i * 3 + 2];
 
                     const c = palette[Math.floor(Math.random() * palette.length)];
-                    colors[i * 3] = c.r;
-                    colors[i * 3 + 1] = c.g;
-                    colors[i * 3 + 2] = c.b;
+                    colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
                 }
 
-                const treeGeo = new THREE.BufferGeometry();
-                treeGeo.setAttribute('position', new THREE.BufferAttribute(currentPositions, 3));
-                treeGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-                treeGeo.userData = { treePositions, scatterPositions };
+                const eggGeo = new THREE.BufferGeometry();
+                eggGeo.setAttribute('position', new THREE.BufferAttribute(currPos, 3));
+                eggGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                eggGeo.userData = { treePositions: eggPos, scatterPositions: scatterPos };
 
-                const treeMat = new THREE.PointsMaterial({
-                    size: 0.42,
-                    map: spriteTex,
-                    vertexColors: true,
-                    transparent: true,
-                    opacity: 0.92,
-                    depthWrite: false,
-                    blending: THREE.AdditiveBlending
-                });
+                this.eggParticles = new THREE.Points(eggGeo, new THREE.PointsMaterial({
+                    size: 0.44, map: this.spriteTex, vertexColors: true, transparent: true, opacity: 0.94, depthWrite: false, blending: THREE.AdditiveBlending
+                }));
+                this.mainGroup.add(this.eggParticles);
 
-                this.treeParticles = new THREE.Points(treeGeo, treeMat);
-                this.mainGroup.add(this.treeParticles);
+                // 双股螺旋金色星河丝带环绕大金蛋
+                const rCount = 900;
+                const rEggPos = new Float32Array(rCount * 3);
+                const rScatPos = new Float32Array(rCount * 3);
+                const rCurrPos = new Float32Array(rCount * 3);
 
-                // 双股螺旋流光金色星河丝带
-                const ribbonCount = 900;
-                const rTreePos = new Float32Array(ribbonCount * 3);
-                const rScatterPos = new Float32Array(ribbonCount * 3);
-                const rCurrPos = new Float32Array(ribbonCount * 3);
-
-                for (let i = 0; i < ribbonCount; i++) {
-                    const t = i / ribbonCount;
+                for (let i = 0; i < rCount; i++) {
+                    const t = i / rCount;
                     const strand = i % 2 === 0 ? 0 : Math.PI;
-                    const angle = t * Math.PI * 11 + strand;
-                    const y = t * treeHeight + yOffset;
-                    const r = (1 - t) * (baseRadius + 0.45) + 0.15;
-
-                    const tx = Math.cos(angle) * r;
-                    const tz = Math.sin(angle) * r;
-
-                    rTreePos[i * 3] = tx;
-                    rTreePos[i * 3 + 1] = y;
-                    rTreePos[i * 3 + 2] = tz;
+                    const angle = t * Math.PI * 10 + strand;
+                    const y = t * eggHeight + yOffset;
+                    const r = this.eggRadiusAt(t) + 0.52;
+                    rEggPos[i * 3] = Math.cos(angle) * r;
+                    rEggPos[i * 3 + 1] = y;
+                    rEggPos[i * 3 + 2] = Math.sin(angle) * r;
 
                     const ringAngle = t * Math.PI * 2 + strand;
                     const ringR = 12 + Math.sin(t * 20) * 2.5;
-                    rScatterPos[i * 3] = Math.cos(ringAngle) * ringR;
-                    rScatterPos[i * 3 + 1] = (t - 0.5) * 14 + 2;
-                    rScatterPos[i * 3 + 2] = Math.sin(ringAngle) * ringR;
+                    rScatPos[i * 3] = Math.cos(ringAngle) * ringR;
+                    rScatPos[i * 3 + 1] = (t - 0.5) * 14 + 2;
+                    rScatPos[i * 3 + 2] = Math.sin(ringAngle) * ringR;
 
-                    rCurrPos[i * 3] = tx;
-                    rCurrPos[i * 3 + 1] = y;
-                    rCurrPos[i * 3 + 2] = tz;
+                    rCurrPos[i * 3] = rScatPos[i * 3];
+                    rCurrPos[i * 3 + 1] = rScatPos[i * 3 + 1];
+                    rCurrPos[i * 3 + 2] = rScatPos[i * 3 + 2];
                 }
 
-                const ribbonGeo = new THREE.BufferGeometry();
-                ribbonGeo.setAttribute('position', new THREE.BufferAttribute(rCurrPos, 3));
-                ribbonGeo.userData = { treePositions: rTreePos, scatterPositions: rScatterPos };
-
-                const ribbonMat = new THREE.PointsMaterial({
-                    size: 0.52,
-                    map: spriteTex,
-                    color: 0xffd76a,
-                    transparent: true,
-                    opacity: 0.95,
-                    depthWrite: false,
-                    blending: THREE.AdditiveBlending
-                });
-
-                this.ribbonPoints = new THREE.Points(ribbonGeo, ribbonMat);
+                const ribGeo = new THREE.BufferGeometry();
+                ribGeo.setAttribute('position', new THREE.BufferAttribute(rCurrPos, 3));
+                ribGeo.userData = { treePositions: rEggPos, scatterPositions: rScatPos };
+                this.ribbonPoints = new THREE.Points(ribGeo, new THREE.PointsMaterial({
+                    size: 0.54, map: this.spriteTex, color: 0xffd76a, transparent: true, opacity: 0.96, depthWrite: false, blending: THREE.AdditiveBlending
+                }));
                 this.mainGroup.add(this.ribbonPoints);
 
-                // 金光闪闪的圣诞节专属装饰配件
-                const sphereGeo = new THREE.SphereGeometry(0.28, 20, 20);
+                // 金红珠宝装饰挂件
+                const sphereGeo = new THREE.SphereGeometry(0.28, 18, 18);
                 const diamondGeo = new THREE.OctahedronGeometry(0.32, 0);
-                const giftGeo = new THREE.BoxGeometry(0.42, 0.42, 0.42);
-                const bellGeo = new THREE.ConeGeometry(0.26, 0.44, 16);
-
-                const ornamentMaterials = [
+                const ornamentMats = [
                     new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 0.95, roughness: 0.08, emissive: 0xb45309, emissiveIntensity: 0.65 }),
                     new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.96, roughness: 0.06, emissive: 0xd97706, emissiveIntensity: 0.72 }),
-                    new THREE.MeshStandardMaterial({ color: 0xe11d48, metalness: 0.82, roughness: 0.14, emissive: 0x9f1239, emissiveIntensity: 0.55 }),
-                    new THREE.MeshStandardMaterial({ color: 0x059669, metalness: 0.85, roughness: 0.14, emissive: 0x065f46, emissiveIntensity: 0.48 }),
-                    new THREE.MeshStandardMaterial({ color: 0xfb923c, metalness: 0.92, roughness: 0.1, emissive: 0x9a3412, emissiveIntensity: 0.58 })
+                    new THREE.MeshStandardMaterial({ color: 0xe11d48, metalness: 0.82, roughness: 0.14, emissive: 0x9f1239, emissiveIntensity: 0.55 })
                 ];
 
-                const giftCanvas = document.createElement('canvas');
-                giftCanvas.width = 128;
-                giftCanvas.height = 128;
-                const gCtx = giftCanvas.getContext('2d');
-                gCtx.fillStyle = '#dc2626';
-                gCtx.fillRect(0, 0, 128, 128);
-                gCtx.fillStyle = '#ffd700';
-                gCtx.fillRect(52, 0, 24, 128);
-                gCtx.fillRect(0, 52, 128, 24);
-                const giftTex = new THREE.CanvasTexture(giftCanvas);
-                const giftBoxMat = new THREE.MeshStandardMaterial({
-                    map: giftTex,
-                    metalness: 0.65,
-                    roughness: 0.2,
-                    emissive: 0x7f1d1d,
-                    emissiveIntensity: 0.45
-                });
-
-                const ornamentCount = 135;
-                for (let i = 0; i < ornamentCount; i++) {
-                    let geo = sphereGeo;
-                    let mat = ornamentMaterials[i % ornamentMaterials.length];
-
-                    if (i % 7 === 0) {
-                        geo = giftGeo;
-                        mat = giftBoxMat;
-                    } else if (i % 5 === 0) {
-                        geo = diamondGeo;
-                        mat = ornamentMaterials[i % 2];
-                    } else if (i % 6 === 0) {
-                        geo = bellGeo;
-                        mat = ornamentMaterials[0];
-                    }
-
+                for (let i = 0; i < 110; i++) {
+                    const geo = i % 3 === 0 ? diamondGeo : sphereGeo;
+                    const mat = ornamentMats[i % ornamentMats.length];
                     const mesh = new THREE.Mesh(geo, mat);
-                    const scale = 0.68 + Math.random() * 0.78;
-                    mesh.scale.setScalar(scale);
-
-                    const t = 0.05 + (i / ornamentCount) * 0.9;
-                    const y = t * treeHeight + yOffset;
-                    const r = (1 - t) * baseRadius * 0.98;
+                    mesh.scale.setScalar(0.65 + Math.random() * 0.7);
+                    const t = 0.08 + (i / 110) * 0.84;
+                    const y = t * eggHeight + yOffset;
+                    const r = this.eggRadiusAt(t) * 1.02;
                     const theta = i * 2.39996;
-
-                    const treePos = new THREE.Vector3(Math.cos(theta) * r, y, Math.sin(theta) * r);
-
+                    const eggVec = new THREE.Vector3(Math.cos(theta) * r, y, Math.sin(theta) * r);
                     const sPhi = Math.acos(2 * Math.random() - 1);
                     const sTheta = Math.random() * Math.PI * 2;
                     const sR = 10 + Math.random() * 14;
-                    const scatterPos = new THREE.Vector3(
-                        sR * Math.sin(sPhi) * Math.cos(sTheta),
-                        sR * Math.cos(sPhi) + 2,
-                        sR * Math.sin(sPhi) * Math.sin(sTheta)
-                    );
-
-                    mesh.position.copy(treePos);
-                    mesh.userData = {
-                        treePos,
-                        scatterPos,
-                        phase: Math.random() * Math.PI * 2,
-                        rotSpeed: (Math.random() - 0.5) * 0.03,
-                        isPendant: (geo === diamondGeo || geo === giftGeo || geo === bellGeo)
-                    };
-
+                    const scatterVec = new THREE.Vector3(sR * Math.sin(sPhi) * Math.cos(sTheta), sR * Math.cos(sPhi) + 2, sR * Math.sin(sPhi) * Math.sin(sTheta));
+                    mesh.position.copy(eggVec);
+                    mesh.userData = { treePos: eggVec, scatterPos: scatterVec, phase: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.03 };
                     this.mainGroup.add(mesh);
                     this.ornaments.push(mesh);
                 }
@@ -1132,83 +1140,93 @@
             buildTopStar() {
                 const starGroup = new THREE.Group();
                 const shape = new THREE.Shape();
-                const outerRadius = 1.32;
-                const innerRadius = 0.54;
-                const spikes = 5;
-
-                for (let i = 0; i < spikes * 2; i++) {
-                    const r = i % 2 === 0 ? outerRadius : innerRadius;
-                    const angle = (i * Math.PI) / spikes + Math.PI / 2;
-                    const x = Math.cos(angle) * r;
-                    const y = Math.sin(angle) * r;
-                    if (i === 0) shape.moveTo(x, y);
-                    else shape.lineTo(x, y);
+                for (let i = 0; i < 10; i++) {
+                    const r = i % 2 === 0 ? 1.32 : 0.54;
+                    const angle = (i * Math.PI) / 5 + Math.PI / 2;
+                    const x = Math.cos(angle) * r, y = Math.sin(angle) * r;
+                    if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
                 }
                 shape.closePath();
-
-                const extrudeSettings = {
-                    depth: 0.3,
-                    bevelEnabled: true,
-                    bevelSegments: 4,
-                    steps: 1,
-                    bevelSize: 0.1,
-                    bevelThickness: 0.1
-                };
-
-                const starGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+                const starGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.3, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: 0.1, bevelThickness: 0.1 });
                 starGeo.center();
-
-                const starMat = new THREE.MeshStandardMaterial({
-                    color: 0xfffbeb,
-                    emissive: 0xffb703,
-                    emissiveIntensity: 1.85,
-                    metalness: 0.95,
-                    roughness: 0.08
-                });
-
-                const coreStar = new THREE.Mesh(starGeo, starMat);
-                starGroup.add(coreStar);
-
-                const haloGeo = new THREE.TorusGeometry(1.75, 0.045, 16, 64);
-                const haloMat = new THREE.MeshBasicMaterial({
-                    color: 0xffd700,
-                    transparent: true,
-                    opacity: 0.85
-                });
-                const haloMesh = new THREE.Mesh(haloGeo, haloMat);
-                starGroup.add(haloMesh);
-
-                starGroup.position.set(0, 10.65, 0);
+                starGroup.add(new THREE.Mesh(starGeo, new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xffb703, emissiveIntensity: 1.85, metalness: 0.95, roughness: 0.08 })));
+                starGroup.add(new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.045, 16, 64), new THREE.MeshBasicMaterial({ color: 0xffd700, transparent: true, opacity: 0.85 })));
+                starGroup.position.set(0, 10.6, 0);
                 this.starMesh = starGroup;
                 this.mainGroup.add(this.starMesh);
             }
 
-            initDefaultPhotoCards() {
-                // 默认加载同目录下的 photo1.jpg ~ photo6.jpg，若未上传则优雅回退到精美纪念卡
+            // 烟花绽放系统
+            spawnFirework(x, y, z) {
+                const palettes = [
+                    [0xffffff, 0xffd700, 0xf59e0b],
+                    [0xfda4af, 0xe11d48, 0xfef08a],
+                    [0x7dd3fc, 0x38bdf8, 0xe0f2fe],
+                    [0xd8b4fe, 0xa855f7, 0xfbcfe8]
+                ];
+                const palette = palettes[Math.floor(Math.random() * palettes.length)];
+                const count = 130;
+                const pos = new Float32Array(count * 3);
+                const col = new Float32Array(count * 3);
+                const baseCol = new Float32Array(count * 3);
+                const vel = [];
+
+                for (let i = 0; i < count; i++) {
+                    pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+                    const speed = 0.24 + Math.random() * 0.28;
+                    vel.push({ x: speed * Math.sin(phi) * Math.cos(theta), y: speed * Math.sin(phi) * Math.sin(theta), z: speed * Math.cos(phi) });
+                    const c = new THREE.Color(palette[i % palette.length]).multiplyScalar(1.6);
+                    col[i * 3] = baseCol[i * 3] = c.r;
+                    col[i * 3 + 1] = baseCol[i * 3 + 1] = c.g;
+                    col[i * 3 + 2] = baseCol[i * 3 + 2] = c.b;
+                }
+
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+                geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+                const mesh = new THREE.Points(geo, new THREE.PointsMaterial({
+                    size: 0.95, map: this.starTex, vertexColors: true, transparent: true, opacity: 1.0, depthWrite: false, blending: THREE.AdditiveBlending
+                }));
+                this.scene.add(mesh);
+                this.fireworks.push({ mesh, vel, baseCol, life: 1.0 });
+            }
+
+            launchFireworkShow() {
+                [[-13, 10, -8], [13, 12, -10], [0, 14, -12], [-7, 7, -6]].forEach((p, idx) => {
+                    setTimeout(() => this.spawnFirework(p[0], p[1], p[2]), idx * 240);
+                });
+            }
+
+            // 懒加载照片墙 + 同源优先与自动回退策略
+            ensurePhotosLoaded() {
+                if (this.photosInitialized) return;
+                this.photosInitialized = true;
                 const presetPhotos = [
-                    { src: 'photo1.jpg', caption: 'Seaside Sunshine', date: 'Summer & You', emoji: '🌊', title: 'SEASIDE SMILE', subtitle: '海风与阳光都不及你灿烂', colors: ['#0c4a6e', '#0284c7', '#082f49'] },
-                    { src: 'photo2.jpg', caption: 'Blue Sky & Ocean', date: 'Ocean Breeze', emoji: '🕶️', title: 'OCEAN BREEZE', subtitle: '蔚蓝海岸线上的心动瞬间', colors: ['#1e3a8a', '#2563eb', '#172554'] },
-                    { src: 'photo3.jpg', caption: 'Pink Roses & Waves', date: 'Romantic Moment', emoji: '💐', title: 'ROSES BY THE SEA', subtitle: '海浪轻涌 · 玫瑰与白裙', colors: ['#3b1d36', '#6b2158', '#1f0d1c'] },
-                    { src: 'photo4.jpg', caption: 'Bamboo Forest Grace', date: 'Poetic Elegance', emoji: '🎋', title: 'BAMBOO BREEZE', subtitle: '青竹摇曳 · 翩若惊鸿', colors: ['#0f2922', '#1e3a2f', '#091512'] },
-                    { src: 'photo5.jpg', caption: 'Blossom & Silk', date: 'Timeless Beauty', emoji: '🌸', title: 'SPRING BLOSSOM', subtitle: '花影鬓边 · 温柔了时光', colors: ['#3f1d28', '#702940', '#210d14'] },
-                    { src: 'photo6.jpg', caption: 'Lantern in the Night', date: 'Starlight Wishes', emoji: '🏮', title: 'LANTERN GLOW', subtitle: '提灯映花 · 岁岁常相见', colors: ['#2b1d0e', '#4a3219', '#170f07'] }
+                    { src: './photo1.jpg', caption: 'New Year Dawn', date: '2027 Wish #1', emoji: '🌅', title: 'FIRST SUNRISE', subtitle: '新年第一缕光，照亮全年好运', colors: ['#7c2d12', '#d97706', '#451a03'] },
+                    { src: './photo2.jpg', caption: 'Fireworks Night', date: '2027 Wish #2', emoji: '🎆', title: 'STARRY FIREWORKS', subtitle: '烟火向星辰，所愿皆成真', colors: ['#3b0764', '#9333ea', '#1e1b4b'] },
+                    { src: './photo3.jpg', caption: 'Golden Prosperity', date: '2027 Wish #3', emoji: '🏮', title: 'GOLDEN BLESSING', subtitle: '红灯映雪，岁岁常安康', colors: ['#7f1d1d', '#dc2626', '#450a0a'] },
+                    { src: './photo4.jpg', caption: 'Lucky Koi 2027', date: '2027 Wish #4', emoji: '🎏', title: 'LUCKY JOURNEY', subtitle: '锦鲤附体，万事顺遂如愿', colors: ['#0c4a6e', '#0284c7', '#082f49'] },
+                    { src: './photo5.jpg', caption: 'Blossom & Joy', date: '2027 Wish #5', emoji: '🌸', title: 'BLOOMING YEAR', subtitle: '花开四季，温柔相伴', colors: ['#4c0519', '#be123c', '#1f0d1c'] },
+                    { src: './photo6.jpg', caption: 'Cheers to 2027', date: '2027 Wish #6', emoji: '🥂', title: 'HAPPY NEW YEAR', subtitle: '举杯敬过往，奔赴新山海', colors: ['#0f2922', '#059669', '#091512'] }
                 ];
 
                 presetPhotos.forEach((cfg) => {
-                    // 先创建卡片占位，图片加载完成后自动无缝替换为高清原图
                     const fallbackTex = PolaroidTextureGenerator.createDefaultCardTexture(cfg);
                     this.addPhotoCardMesh(fallbackTex, true);
-                    const cardIndex = this.photoCards.length - 1;
+                    const cardIdx = this.photoCards.length - 1;
 
                     const img = new Image();
+                    img.crossOrigin = 'anonymous';
                     img.onload = () => {
+                        const card = this.photoCards[cardIdx];
+                        if (!card || !card.material || !card.material[4]) return;
                         const realTex = PolaroidTextureGenerator.createImageCardTexture(img, cfg.caption, cfg.date);
-                        const card = this.photoCards[cardIndex];
-                        if (card && card.material && card.material[4]) {
-                            card.material[4].map = realTex;
-                            card.material[4].needsUpdate = true;
-                            card.userData.isDefault = false;
-                        }
+                        if (card.material[4].map) card.material[4].map.dispose();
+                        card.material[4].map = realTex;
+                        card.material[4].needsUpdate = true;
+                        card.userData.isDefault = false;
                     };
                     img.src = cfg.src;
                 });
@@ -1218,20 +1236,14 @@
 
             addPhotoCardMesh(texture, isDefault = false) {
                 const cardGeo = new THREE.BoxGeometry(2.15, 2.6, 0.05);
-                const frontMat = new THREE.MeshBasicMaterial({
-                    map: texture,
-                    color: new THREE.Color(1.3, 1.3, 1.3),
-                    side: THREE.FrontSide
-                });
-                const backMat = new THREE.MeshStandardMaterial({
-                    color: 0x3b181e,
-                    metalness: 0.72,
-                    roughness: 0.28
-                });
+                const frontMat = new THREE.MeshBasicMaterial({ map: texture, color: new THREE.Color(1.25, 1.25, 1.25), side: THREE.FrontSide });
+                const backMat = new THREE.MeshStandardMaterial({ color: 0x3b181e, metalness: 0.72, roughness: 0.28 });
                 const edgeMat = new THREE.MeshBasicMaterial({ color: 0xfffaf0 });
-
-                const materials = [edgeMat, edgeMat, edgeMat, edgeMat, frontMat, backMat];
-                const mesh = new THREE.Mesh(cardGeo, materials);
+                const mesh = new THREE.Mesh(cardGeo, [edgeMat, edgeMat, edgeMat, edgeMat, frontMat, backMat]);
+                // 初始缩小放在蛋内保持可见，等散开星云或照片墙模式再飞出绽放
+                mesh.position.set(0, 1.0, 0);
+                mesh.scale.setScalar(0.32);
+                mesh.visible = true;
                 mesh.userData = {
                     isPhotoCard: true,
                     isDefault,
@@ -1243,44 +1255,44 @@
                     wallQuat: new THREE.Quaternion(),
                     floatPhase: Math.random() * Math.PI * 2
                 };
-
                 this.mainGroup.add(mesh);
                 this.photoCards.push(mesh);
-
                 const badge = document.getElementById('photo-count-badge');
                 if (badge) badge.textContent = this.photoCards.length;
             }
 
+            disposePhotoCard(card) {
+                this.mainGroup.remove(card);
+                if (card.geometry) card.geometry.dispose();
+                if (Array.isArray(card.material)) {
+                    card.material.forEach(mat => {
+                        if (mat.map) mat.map.dispose();
+                        mat.dispose();
+                    });
+                }
+            }
+
             handleUploadedFiles(fileList) {
                 if (!fileList || fileList.length === 0) return;
-
-                const hasDefaults = this.photoCards.some(c => c.userData.isDefault);
-                if (hasDefaults) {
-                    this.photoCards.forEach(card => {
-                        this.mainGroup.remove(card);
-                        card.geometry.dispose();
-                    });
+                this.ensurePhotosLoaded();
+                if (this.photoCards.some(c => c.userData.isDefault)) {
+                    this.photoCards.forEach(card => this.disposePhotoCard(card));
                     this.photoCards = [];
                 }
-
+                const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
                 let loadedCount = 0;
-                const totalFiles = fileList.length;
-
-                Array.from(fileList).forEach((file) => {
-                    if (!file.type.startsWith('image/')) return;
+                files.forEach((file) => {
                     const reader = new FileReader();
                     reader.onload = (e) => {
                         const img = new Image();
                         img.onload = () => {
                             const rawName = file.name.replace(/\.[^/.]+$/, '');
-                            const cleanCaption = rawName.length > 20 ? rawName.slice(0, 20) + '...' : (rawName || 'Merry Christmas');
-                            const tex = PolaroidTextureGenerator.createImageCardTexture(img, cleanCaption, 'Dec 25, 2026');
-                            this.addPhotoCardMesh(tex, false);
+                            const cleanCaption = rawName.length > 20 ? rawName.slice(0, 20) + '...' : (rawName || 'Happy New Year');
+                            this.addPhotoCardMesh(PolaroidTextureGenerator.createImageCardTexture(img, cleanCaption, 'Jan 01, 2027'), false);
                             loadedCount++;
-
-                            if (loadedCount === totalFiles) {
+                            if (loadedCount === files.length) {
                                 this.recalculatePhotoLayouts();
-                                showToast(`已成功挂上 ${loadedCount} 张专属拍立得照片！`);
+                                showToast(`已成功挂上 ${loadedCount} 张专属元旦拍立得！`);
                             }
                         };
                         img.src = e.target.result;
@@ -1292,157 +1304,122 @@
             recalculatePhotoLayouts() {
                 const count = this.photoCards.length;
                 if (count === 0) return;
-
-                const dummyObj = new THREE.Object3D();
+                const dummy = this._dummyObj;
                 const cols = Math.min(5, Math.max(2, Math.ceil(Math.sqrt(count * 1.4))));
                 const rows = Math.ceil(count / cols);
-                const spacingX = 2.75;
-                const spacingY = 3.2;
+                const spacingX = 2.75, spacingY = 3.2;
 
                 this.photoCards.forEach((card, idx) => {
-                    const t = 0.12 + ((idx + 0.5) / count) * 0.76;
-                    const yTree = t * 15.5 - 6.0;
-                    const rTree = (1 - t) * 6.8 + 1.45;
-                    const thetaTree = idx * 2.15;
-
-                    card.userData.treePos.set(Math.cos(thetaTree) * rTree, yTree, Math.sin(thetaTree) * rTree);
-                    dummyObj.position.copy(card.userData.treePos);
-                    dummyObj.lookAt(card.userData.treePos.x * 2, yTree + 0.4, card.userData.treePos.z * 2);
-                    dummyObj.rotateZ((idx % 2 === 0 ? 1 : -1) * 0.08);
-                    card.userData.treeQuat.copy(dummyObj.quaternion);
+                    // 蛋形模式下，照片缩小错落悬浮在大金蛋内部
+                    const innerT = 0.28 + ((idx + 0.5) / count) * 0.44;
+                    const innerY = innerT * 12.0 - 4.8;
+                    const innerR = this.eggRadiusAt(innerT) * 0.42;
+                    const innerAngle = idx * 2.15;
+                    card.userData.treePos.set(Math.cos(innerAngle) * innerR, innerY, Math.sin(innerAngle) * innerR);
+                    dummy.position.copy(card.userData.treePos);
+                    dummy.lookAt(card.userData.treePos.x * 2, innerY + 0.2, card.userData.treePos.z * 2);
+                    card.userData.treeQuat.copy(dummy.quaternion);
 
                     const phi = Math.acos(-1 + (2 * idx + 1) / count);
                     const thetaScatter = Math.sqrt(count * Math.PI) * phi;
                     const rScatter = 11.5 + (idx % 3) * 1.8;
-
-                    card.userData.scatterPos.set(
-                        rScatter * Math.cos(thetaScatter) * Math.sin(phi),
-                        rScatter * Math.cos(phi) + 2.0,
-                        rScatter * Math.sin(thetaScatter) * Math.sin(phi)
-                    );
-                    dummyObj.position.copy(card.userData.scatterPos);
-                    dummyObj.lookAt(0, 2.0, 0);
-                    dummyObj.rotateY(Math.PI);
-                    card.userData.scatterQuat.copy(dummyObj.quaternion);
+                    card.userData.scatterPos.set(rScatter * Math.cos(thetaScatter) * Math.sin(phi), rScatter * Math.cos(phi) + 2.0, rScatter * Math.sin(thetaScatter) * Math.sin(phi));
+                    dummy.position.copy(card.userData.scatterPos);
+                    dummy.lookAt(0, 2.0, 0);
+                    dummy.rotateY(Math.PI);
+                    card.userData.scatterQuat.copy(dummy.quaternion);
 
                     const rIdx = Math.floor(idx / cols);
                     const cIdx = idx % cols;
-                    const itemsInThisRow = (rIdx === rows - 1) ? (count - rIdx * cols) : cols;
-                    const xOffset = (cIdx - (itemsInThisRow - 1) / 2) * spacingX;
+                    const itemsInRow = (rIdx === rows - 1) ? (count - rIdx * cols) : cols;
+                    const xOffset = (cIdx - (itemsInRow - 1) / 2) * spacingX;
                     const yOffset = ((rows - 1) / 2 - rIdx) * spacingY + 1.8;
-                    const arcRadius = 15;
-                    const arcAngle = xOffset / arcRadius;
-
+                    const arcRadius = 15, arcAngle = xOffset / arcRadius;
                     card.userData.wallPos.set(Math.sin(arcAngle) * arcRadius, yOffset, Math.cos(arcAngle) * arcRadius - 7.5);
-                    dummyObj.position.copy(card.userData.wallPos);
-                    dummyObj.lookAt(0, yOffset, 12);
-                    card.userData.wallQuat.copy(dummyObj.quaternion);
+                    dummy.position.copy(card.userData.wallPos);
+                    dummy.lookAt(0, yOffset, 12);
+                    card.userData.wallQuat.copy(dummy.quaternion);
                 });
             }
 
+            // 查找距离镜头最近的照片索引 (供捏合手势调用)
+            getClosestPhotoIndex() {
+                if (this.photoCards.length === 0) return -1;
+                let closestIdx = 0;
+                let minDistSq = Infinity;
+                for (let i = 0; i < this.photoCards.length; i++) {
+                    this.photoCards[i].getWorldPosition(this._cardWorldPos);
+                    const d = this._cardWorldPos.distanceToSquared(this.camera.position);
+                    if (d < minDistSq) {
+                        minDistSq = d;
+                        closestIdx = i;
+                    }
+                }
+                return closestIdx;
+            }
+
             setMode(newMode, photoIndex = -1) {
+                this.ensurePhotosLoaded();
                 if (newMode === 'FOCUS') {
                     if (this.photoCards.length === 0) return;
-                    if (APP_STATE.mode !== 'FOCUS') {
-                        APP_STATE.previousMode = APP_STATE.mode;
-                    }
-                    APP_STATE.focusedPhotoIndex = photoIndex >= 0
-                        ? photoIndex
-                        : Math.floor(Math.random() * this.photoCards.length);
+                    if (APP_STATE.mode !== 'FOCUS') APP_STATE.previousMode = APP_STATE.mode;
+                    APP_STATE.focusedPhotoIndex = photoIndex >= 0 ? photoIndex : this.getClosestPhotoIndex();
                     document.getElementById('focus-overlay-controls').classList.remove('hidden');
                 } else {
                     APP_STATE.focusedPhotoIndex = -1;
                     document.getElementById('focus-overlay-controls').classList.add('hidden');
+                    if (newMode === 'SCATTER') this.launchFireworkShow();
                 }
-
                 APP_STATE.mode = newMode;
-
-                document.querySelectorAll('.mode-btn').forEach(btn => {
-                    btn.classList.toggle('active', btn.dataset.mode === newMode);
-                });
-
+                document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === newMode));
                 if (newMode === 'PHOTO_WALL') {
                     this.cameraTargetSpherical.theta = 0;
                     this.cameraTargetSpherical.phi = Math.PI * 0.48;
                     this.cameraTargetSpherical.radius = window.innerHeight > window.innerWidth ? 30 : 24;
-                } else if (newMode === 'TREE') {
+                } else if (newMode === 'EGG') {
                     this.cameraTargetSpherical.radius = window.innerHeight > window.innerWidth ? 44 : 36;
                 }
             }
 
             bindInteractionEvents() {
                 const dom = this.renderer.domElement;
-
                 dom.addEventListener('pointerdown', (e) => {
-                    this.isDragging = true;
-                    this.dragMoved = false;
+                    this.isDragging = true; this.dragMoved = false;
                     this.prevMouse = { x: e.clientX, y: e.clientY };
                 });
-
                 window.addEventListener('pointermove', (e) => {
                     if (!this.isDragging) return;
-                    const dx = e.clientX - this.prevMouse.x;
-                    const dy = e.clientY - this.prevMouse.y;
+                    const dx = e.clientX - this.prevMouse.x, dy = e.clientY - this.prevMouse.y;
                     if (Math.hypot(dx, dy) > 5) this.dragMoved = true;
-
                     this.cameraTargetSpherical.theta -= dx * 0.0065;
-                    this.cameraTargetSpherical.phi = THREE.MathUtils.clamp(
-                        this.cameraTargetSpherical.phi - dy * 0.0065,
-                        0.22,
-                        Math.PI * 0.82
-                    );
+                    this.cameraTargetSpherical.phi = THREE.MathUtils.clamp(this.cameraTargetSpherical.phi - dy * 0.0065, 0.22, Math.PI * 0.82);
                     this.prevMouse = { x: e.clientX, y: e.clientY };
                 });
-
                 window.addEventListener('pointerup', (e) => {
-                    if (this.isDragging && !this.dragMoved) {
-                        this.handleCanvasClick(e.clientX, e.clientY);
-                    }
+                    if (this.isDragging && !this.dragMoved) this.handleCanvasClick(e.clientX, e.clientY);
                     this.isDragging = false;
                 });
-
                 dom.addEventListener('wheel', (e) => {
                     e.preventDefault();
-                    this.cameraTargetSpherical.radius = THREE.MathUtils.clamp(
-                        this.cameraTargetSpherical.radius + e.deltaY * 0.015,
-                        11,
-                        65
-                    );
+                    this.cameraTargetSpherical.radius = THREE.MathUtils.clamp(this.cameraTargetSpherical.radius + e.deltaY * 0.015, 11, 65);
                 }, { passive: false });
-
                 dom.addEventListener('touchstart', (e) => {
-                    if (e.touches.length === 2) {
-                        this.touchPinchDist = Math.hypot(
-                            e.touches[0].clientX - e.touches[1].clientX,
-                            e.touches[0].clientY - e.touches[1].clientY
-                        );
-                    }
+                    if (e.touches.length === 2) this.touchPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
                 }, { passive: false });
-
                 dom.addEventListener('touchmove', (e) => {
                     e.preventDefault();
                     if (e.touches.length === 2) {
-                        const dist = Math.hypot(
-                            e.touches[0].clientX - e.touches[1].clientX,
-                            e.touches[0].clientY - e.touches[1].clientY
-                        );
-                        const delta = this.touchPinchDist - dist;
-                        this.cameraTargetSpherical.radius = THREE.MathUtils.clamp(
-                            this.cameraTargetSpherical.radius + delta * 0.04,
-                            11,
-                            65
-                        );
+                        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+                        this.cameraTargetSpherical.radius = THREE.MathUtils.clamp(this.cameraTargetSpherical.radius + (this.touchPinchDist - dist) * 0.04, 11, 65);
                         this.touchPinchDist = dist;
                     }
                 }, { passive: false });
-
                 window.addEventListener('resize', () => {
-                    const width = this.container.clientWidth || window.innerWidth;
-                    const height = this.container.clientHeight || window.innerHeight;
-                    this.camera.aspect = width / height;
+                    const w = this.container.clientWidth || window.innerWidth;
+                    const h = this.container.clientHeight || window.innerHeight;
+                    this.camera.aspect = w / h;
                     this.camera.updateProjectionMatrix();
-                    this.renderer.setSize(width, height);
-                    if (this.composer) this.composer.setSize(width, height);
+                    this.renderer.setSize(w, h);
                 });
             }
 
@@ -1450,41 +1427,61 @@
                 const rect = this.renderer.domElement.getBoundingClientRect();
                 this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
                 this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-
                 this.raycaster.setFromCamera(this.pointer, this.camera);
                 const intersects = this.raycaster.intersectObjects(this.photoCards, false);
-
                 if (intersects.length > 0) {
-                    const clickedCard = intersects[0].object;
-                    const idx = this.photoCards.indexOf(clickedCard);
+                    const idx = this.photoCards.indexOf(intersects[0].object);
                     if (idx !== -1) {
-                        if (APP_STATE.mode === 'FOCUS' && APP_STATE.focusedPhotoIndex === idx) {
-                            this.setMode(APP_STATE.previousMode || 'TREE');
-                        } else {
-                            this.setMode('FOCUS', idx);
-                        }
+                        if (APP_STATE.mode === 'FOCUS' && APP_STATE.focusedPhotoIndex === idx) this.setMode(APP_STATE.previousMode || 'EGG');
+                        else this.setMode('FOCUS', idx);
                         return;
                     }
                 }
-
-                if (APP_STATE.mode === 'FOCUS') {
-                    this.setMode(APP_STATE.previousMode || 'TREE');
-                }
+                if (APP_STATE.mode === 'FOCUS') this.setMode(APP_STATE.previousMode || 'EGG');
             }
 
             animate() {
                 requestAnimationFrame(() => this.animate());
-
-                // 使用真实时间增量 delta 驱动动画，保证帧率波动时旋转与飘雪速度恒定
                 const dt = Math.min(this.clock.getDelta(), 0.1);
                 const elapsed = this.clock.getElapsedTime();
+                this.elapsedSeq += dt;
                 const speedScale = dt * 60;
                 const lerpFactor = 1 - Math.pow(1 - 0.065, speedScale);
+
+                // 开场金色聚光拖尾螺旋勾勒大金蛋
+                if (this.elapsedSeq < 3.6) {
+                    const tProg = Math.min(1, this.elapsedSeq / 3.2);
+                    const angle = tProg * Math.PI * 8;
+                    const r = this.eggRadiusAt(tProg) + 0.8;
+                    const gx = Math.cos(angle) * r, gy = tProg * 16.0 - 6.5, gz = Math.sin(angle) * r;
+                    this.introCoreSprite.material.opacity = 1 - Math.max(0, (this.elapsedSeq - 3.0) / 0.6);
+                    this.introCoreSprite.scale.set(2.8, 2.8, 1);
+                    this.introCoreSprite.position.set(gx, gy, gz);
+
+                    this.introTrailHistory.unshift({ x: gx, y: gy, z: gz });
+                    if (this.introTrailHistory.length > this.introTrailSprites.length * 2 + 1) {
+                        this.introTrailHistory.length = this.introTrailSprites.length * 2 + 1;
+                    }
+                    for (let i = 0; i < this.introTrailSprites.length; i++) {
+                        const pt = this.introTrailHistory[Math.min(this.introTrailHistory.length - 1, (i + 1) * 2)];
+                        const sp = this.introTrailSprites[i];
+                        if (pt) {
+                            const frac = 1 - i / this.introTrailSprites.length;
+                            sp.position.set(pt.x, pt.y, pt.z);
+                            sp.scale.setScalar(2.1 * Math.pow(frac, 1.15));
+                            sp.material.opacity = this.introCoreSprite.material.opacity * 0.78 * Math.pow(frac, 1.3);
+                        }
+                    }
+                } else if (!this.introDone) {
+                    this.introDone = true;
+                    this.introCoreSprite.material.opacity = 0;
+                    this.introTrailSprites.forEach(sp => { sp.material.opacity = 0; });
+                    this.launchFireworkShow();
+                }
 
                 this.cameraCurrentSpherical.radius += (this.cameraTargetSpherical.radius - this.cameraCurrentSpherical.radius) * 0.08;
                 this.cameraCurrentSpherical.phi += (this.cameraTargetSpherical.phi - this.cameraCurrentSpherical.phi) * 0.08;
                 this.cameraCurrentSpherical.theta += (this.cameraTargetSpherical.theta - this.cameraCurrentSpherical.theta) * 0.08;
-
                 this.camera.position.setFromSpherical(this.cameraCurrentSpherical);
                 this.camera.position.y += 1.5;
                 this.camera.lookAt(0, 1.5, 0);
@@ -1499,19 +1496,15 @@
 
                 if (this.starMesh) {
                     this.starMesh.rotation.y = elapsed * 0.85;
-                    const pulse = 1 + Math.sin(elapsed * 3) * 0.06;
-                    this.starMesh.scale.setScalar(pulse);
+                    this.starMesh.scale.setScalar(1 + Math.sin(elapsed * 3) * 0.06);
                 }
 
-                const isScattered = APP_STATE.mode === 'SCATTER';
-                [this.treeParticles, this.ribbonPoints].forEach((pointsObj) => {
+                const isScattered = APP_STATE.mode === 'SCATTER' || this.elapsedSeq < 0.35;
+                [this.eggParticles, this.ribbonPoints].forEach((pointsObj) => {
                     if (!pointsObj) return;
                     const posAttr = pointsObj.geometry.attributes.position;
                     const arr = posAttr.array;
-                    const targetArr = isScattered
-                        ? pointsObj.geometry.userData.scatterPositions
-                        : pointsObj.geometry.userData.treePositions;
-
+                    const targetArr = isScattered ? pointsObj.geometry.userData.scatterPositions : pointsObj.geometry.userData.treePositions;
                     for (let i = 0; i < arr.length; i += 3) {
                         arr[i] += (targetArr[i] - arr[i]) * lerpFactor;
                         arr[i + 1] += (targetArr[i + 1] - arr[i + 1]) * lerpFactor;
@@ -1521,78 +1514,97 @@
                 });
 
                 this.ornaments.forEach((orb) => {
-                    const target = isScattered ? orb.userData.scatterPos : orb.userData.treePos;
-                    orb.position.lerp(target, lerpFactor);
+                    orb.position.lerp(isScattered ? orb.userData.scatterPos : orb.userData.treePos, lerpFactor);
                     orb.position.y += Math.sin(elapsed * 2 + orb.userData.phase) * 0.003;
-                    if (orb.userData.isPendant) {
-                        orb.rotation.y += orb.userData.rotSpeed;
-                    }
+                    orb.rotation.y += orb.userData.rotSpeed;
                     if (orb.material && orb.material.emissiveIntensity !== undefined) {
                         orb.material.emissiveIntensity = 0.55 + Math.sin(elapsed * 3.2 + orb.userData.phase) * 0.25;
                     }
                 });
 
-                const camForward = new THREE.Vector3();
-                this.camera.getWorldDirection(camForward);
-                const focusWorldPos = new THREE.Vector3().copy(this.camera.position).addScaledVector(camForward, 8.8);
-                const invMainQuat = this.mainGroup.quaternion.clone().invert();
+                // 更新拍立得卡片位置 (复用临时向量)
+                this.camera.getWorldDirection(this._camForward);
+                this._focusWorldPos.copy(this.camera.position).addScaledVector(this._camForward, 8.8);
+                this._invMainQuat.copy(this.mainGroup.quaternion).invert();
 
                 this.photoCards.forEach((card, idx) => {
                     if (APP_STATE.mode === 'FOCUS' && idx === APP_STATE.focusedPhotoIndex) {
-                        const localTarget = this.mainGroup.worldToLocal(focusWorldPos.clone());
+                        card.visible = true;
+                        const localTarget = this.mainGroup.worldToLocal(this._focusWorldPos.clone());
                         card.position.lerp(localTarget, 0.14);
-
-                        const targetLocalQuat = this.camera.quaternion.clone().premultiply(invMainQuat);
+                        const targetLocalQuat = this.camera.quaternion.clone().premultiply(this._invMainQuat);
                         card.quaternion.slerp(targetLocalQuat, 0.14);
-                        card.scale.lerp(new THREE.Vector3(1.58, 1.58, 1.58), 0.14);
+                        card.scale.lerp(this._focusScale, 0.14);
                     } else {
                         let targetPos, targetQuat, targetScale = 1.0;
-
                         if (APP_STATE.mode === 'PHOTO_WALL') {
-                            targetPos = card.userData.wallPos;
-                            targetQuat = card.userData.wallQuat;
-                            targetScale = 1.05;
+                            targetPos = card.userData.wallPos; targetQuat = card.userData.wallQuat; targetScale = 1.05;
                         } else if (APP_STATE.mode === 'SCATTER' || APP_STATE.mode === 'FOCUS') {
-                            targetPos = card.userData.scatterPos;
-                            targetQuat = card.userData.scatterQuat;
+                            targetPos = card.userData.scatterPos; targetQuat = card.userData.scatterQuat;
                             targetScale = APP_STATE.mode === 'FOCUS' ? 0.65 : 1.0;
                         } else {
-                            targetPos = card.userData.treePos;
-                            targetQuat = card.userData.treeQuat;
-                            targetScale = 1.0;
+                            // EGG 模式：照片缩小放在大金蛋内部，保持可见
+                            targetPos = card.userData.treePos; targetQuat = card.userData.treeQuat;
+                            targetScale = 0.34;
                         }
-
+                        card.visible = true;
                         card.position.lerp(targetPos, lerpFactor);
                         card.position.y += Math.sin(elapsed * 1.6 + card.userData.floatPhase) * 0.0025;
                         card.quaternion.slerp(targetQuat, lerpFactor);
-                        card.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), lerpFactor);
+                        this._tmpScale.setScalar(targetScale);
+                        card.scale.lerp(this._tmpScale, lerpFactor);
                     }
                 });
 
+                // 飘雪更新
                 if (this.snowSystem) {
                     const snowPos = this.snowSystem.geometry.attributes.position.array;
                     const vels = this.snowSystem.geometry.userData.velocities;
                     for (let i = 0; i < vels.length; i++) {
                         snowPos[i * 3 + 1] -= vels[i] * speedScale;
                         snowPos[i * 3] += Math.sin(elapsed + i) * 0.004 * speedScale;
-                        if (snowPos[i * 3 + 1] < -25) {
-                            snowPos[i * 3 + 1] = 35;
-                        }
+                        if (snowPos[i * 3 + 1] < -25) snowPos[i * 3 + 1] = 35;
                     }
                     this.snowSystem.geometry.attributes.position.needsUpdate = true;
                 }
 
-                if (this.composer) {
-                    this.composer.render();
-                } else {
-                    this.renderer.render(this.scene, this.camera);
+                // 烟花物理与销毁回收
+                for (let f = this.fireworks.length - 1; f >= 0; f--) {
+                    const fw = this.fireworks[f];
+                    fw.life -= dt * 0.58;
+                    if (fw.life <= 0) {
+                        this.scene.remove(fw.mesh);
+                        fw.mesh.geometry.dispose();
+                        fw.mesh.material.dispose();
+                        this.fireworks.splice(f, 1);
+                        continue;
+                    }
+                    const fPos = fw.mesh.geometry.attributes.position.array;
+                    const fCol = fw.mesh.geometry.attributes.color.array;
+                    for (let i = 0; i < fw.vel.length; i++) {
+                        fw.vel[i].x *= 0.965;
+                        fw.vel[i].y = fw.vel[i].y * 0.965 - 0.003;
+                        fw.vel[i].z *= 0.965;
+                        fPos[i * 3] += fw.vel[i].x * speedScale;
+                        fPos[i * 3 + 1] += fw.vel[i].y * speedScale;
+                        fPos[i * 3 + 2] += fw.vel[i].z * speedScale;
+                        const tw = fw.life < 0.6 ? (0.6 + 0.4 * Math.sin(elapsed * 16 + i)) : 1.0;
+                        fCol[i * 3] = fw.baseCol[i * 3] * tw;
+                        fCol[i * 3 + 1] = fw.baseCol[i * 3 + 1] * tw;
+                        fCol[i * 3 + 2] = fw.baseCol[i * 3 + 2] * tw;
+                    }
+                    fw.mesh.geometry.attributes.position.needsUpdate = true;
+                    fw.mesh.geometry.attributes.color.needsUpdate = true;
+                    fw.mesh.material.opacity = Math.pow(fw.life, 0.7);
                 }
+
+                this.renderer.render(this.scene, this.camera);
             }
         }
 
         /**
          * ----------------------------------------------------------------------------
-         * 模块 4：MediaPipe Hands 隔空手势交互控制器 (原生视频流 + 多源模型加载)
+         * 模块 4：MediaPipe Hands 隔空手势控制 (捏合抓取最近的照片)
          * ----------------------------------------------------------------------------
          */
         class HandGestureController {
@@ -1616,25 +1628,15 @@
                     showToast('手势引擎加载失败，请检查网络或使用触控旋转');
                     return false;
                 }
-
                 try {
-                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                        throw new Error('NO_CAMERA_API');
-                    }
-
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('NO_CAMERA_API');
                     if (this.badgeEl) this.badgeEl.textContent = '📷 正在请求摄像头权限...';
-                    // 加上 8 秒超时保护，防止微信内挂起导致一直显示“启动中...”
                     const stream = await Promise.race([
-                        navigator.mediaDevices.getUserMedia({
-                            video: { facingMode: 'user', width: { ideal: 240 }, height: { ideal: 180 }, frameRate: { ideal: 15, max: 20 } },
-                            audio: false
-                        }),
+                        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 240 }, height: { ideal: 180 }, frameRate: { ideal: 15, max: 20 } }, audio: false }),
                         new Promise((_, reject) => setTimeout(() => reject(new Error('CAM_TIMEOUT')), 8000))
                     ]);
-
                     this.videoEl.srcObject = stream;
                     await this.videoEl.play();
-
                     if (this.badgeEl) this.badgeEl.textContent = '🧠 正在初始化 AI 模型...';
 
                     const modelBases = [
@@ -1642,43 +1644,24 @@
                         'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/',
                         'https://unpkg.com/@mediapipe/hands@0.4.1646424915/'
                     ];
-
                     let initialized = false;
                     for (const baseUrl of modelBases) {
                         try {
-                            const instance = new Hands({
-                                locateFile: (file) => `${baseUrl}${file}`
-                            });
-
-                            instance.setOptions({
-                                maxNumHands: 1,
-                                modelComplexity: 0,
-                                minDetectionConfidence: 0.62,
-                                minTrackingConfidence: 0.6
-                            });
-
+                            const instance = new Hands({ locateFile: (file) => `${baseUrl}${file}` });
+                            instance.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.62, minTrackingConfidence: 0.6 });
                             instance.onResults((results) => this.onHandResults(results));
-
-                            await Promise.race([
-                                instance.initialize(),
-                                new Promise((_, reject) => setTimeout(() => reject(new Error('MODEL_TIMEOUT')), 10000))
-                            ]);
-
+                            await Promise.race([instance.initialize(), new Promise((_, reject) => setTimeout(() => reject(new Error('MODEL_TIMEOUT')), 10000))]);
                             this.hands = instance;
                             initialized = true;
                             break;
-                        } catch (e) {
-                            // 切换备用源重试
-                        }
+                        } catch (e) {}
                     }
-
                     if (!initialized || !this.hands) {
                         this.stop();
                         if (this.badgeEl) this.badgeEl.textContent = '❌ AI 模型加载超时';
                         showToast('手势 AI 模型下载超时，可直接手指滑动操作');
                         return false;
                     }
-
                     APP_STATE.cameraActive = true;
                     if (this.badgeEl) this.badgeEl.textContent = '✅ 已就绪，请伸出手掌';
                     this.startFrameLoop();
@@ -1692,26 +1675,12 @@
 
             startFrameLoop() {
                 let lastDetectTime = 0;
-                const detectIntervalMs = 85; // 限制为约 12 FPS 检测，释放 75% 主线程性能给 3D 渲染
-
                 const processVideo = async (now) => {
                     if (!APP_STATE.cameraActive) return;
-                    if (
-                        now - lastDetectTime >= detectIntervalMs &&
-                        this.hands &&
-                        !this.isProcessingFrame &&
-                        this.videoEl.readyState >= 2 &&
-                        this.videoEl.videoWidth > 0
-                    ) {
+                    if (now - lastDetectTime >= 85 && this.hands && !this.isProcessingFrame && this.videoEl.readyState >= 2 && this.videoEl.videoWidth > 0) {
                         lastDetectTime = now;
                         this.isProcessingFrame = true;
-                        try {
-                            await this.hands.send({ image: this.videoEl });
-                        } catch (e) {
-                            // 忽略单帧异常
-                        } finally {
-                            this.isProcessingFrame = false;
-                        }
+                        try { await this.hands.send({ image: this.videoEl }); } catch (e) {} finally { this.isProcessingFrame = false; }
                     }
                     this.rafId = requestAnimationFrame(processVideo);
                 };
@@ -1720,12 +1689,9 @@
 
             stop() {
                 APP_STATE.cameraActive = false;
-                if (this.rafId) {
-                    cancelAnimationFrame(this.rafId);
-                    this.rafId = null;
-                }
+                if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
                 if (this.videoEl && this.videoEl.srcObject) {
-                    this.videoEl.srcObject.getTracks().forEach(track => track.stop());
+                    this.videoEl.srcObject.getTracks().forEach(t => t.stop());
                     this.videoEl.srcObject = null;
                 }
             }
@@ -1733,81 +1699,51 @@
             onHandResults(results) {
                 if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) {
                     if (this.badgeEl) this.badgeEl.textContent = '未检测到手掌...';
-                    APP_STATE.lastHandX = null;
-                    this.pendingGesture = null;
-                    this.pendingCount = 0;
+                    APP_STATE.lastHandX = null; this.pendingGesture = null; this.pendingCount = 0;
                     return;
                 }
-
                 const lm = results.multiHandLandmarks[0];
                 const wrist = lm[0];
-
-                // 挥手横向移动控制旋转速度
                 if (APP_STATE.lastHandX !== null) {
                     const dx = wrist.x - APP_STATE.lastHandX;
-                    if (Math.abs(dx) > 0.008) {
-                        APP_STATE.handVelocityX = -dx * 0.45;
-                    }
+                    if (Math.abs(dx) > 0.008) APP_STATE.handVelocityX = -dx * 0.45;
                 }
                 APP_STATE.lastHandX = wrist.x;
 
-                // 以手腕到中指根部的距离作为手掌尺寸基准，消除远近距离影响
                 const palmScale = Math.hypot(lm[9].x - wrist.x, lm[9].y - wrist.y) || 0.15;
-                const pinchDist = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y);
-                const pinchRatio = pinchDist / palmScale;
-
-                // 逐根判断食指(8)、中指(12)、无名指(16)、小指(20)是否伸直
-                const fingerTips = [8, 12, 16, 20];
-                const fingerPips = [6, 10, 14, 18];
+                const pinchRatio = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y) / palmScale;
+                const fingerTips = [8, 12, 16, 20], fingerPips = [6, 10, 14, 18];
                 const fingerExtended = [];
                 let extendedCount = 0;
-
                 for (let i = 0; i < 4; i++) {
-                    const tipDist = Math.hypot(lm[fingerTips[i]].x - wrist.x, lm[fingerTips[i]].y - wrist.y);
-                    const pipDist = Math.hypot(lm[fingerPips[i]].x - wrist.x, lm[fingerPips[i]].y - wrist.y);
-                    const isExt = tipDist > pipDist * 1.15;
+                    const isExt = Math.hypot(lm[fingerTips[i]].x - wrist.x, lm[fingerTips[i]].y - wrist.y) > Math.hypot(lm[fingerPips[i]].x - wrist.x, lm[fingerPips[i]].y - wrist.y) * 1.15;
                     fingerExtended.push(isExt);
                     if (isExt) extendedCount++;
                 }
+                const otherThree = (fingerExtended[1] ? 1 : 0) + (fingerExtended[2] ? 1 : 0) + (fingerExtended[3] ? 1 : 0);
 
-                // 中指、无名指、小指中伸直的手指数量（用于区分 OK 捏合 与 握拳）
-                const otherThreeExtended = (fingerExtended[1] ? 1 : 0) + (fingerExtended[2] ? 1 : 0) + (fingerExtended[3] ? 1 : 0);
-
-                // 识别当前帧意图
                 let detected = 'WAVE';
-                if (extendedCount === 0) {
-                    // 四指全部弯曲：严格判定为握拳（绝不误判为捏合）
-                    detected = 'FIST';
-                } else if (pinchRatio < 0.28 && otherThreeExtended >= 2) {
-                    // 拇指与食指指尖捏合，且其余三指至少伸直两根（标准 OK 捏合手势）
-                    detected = 'PINCH';
-                } else if (extendedCount >= 4) {
-                    // 四指全部张开
-                    detected = 'OPEN';
-                }
+                if (extendedCount === 0) detected = 'FIST';
+                else if (pinchRatio < 0.28 && otherThree >= 2) detected = 'PINCH';
+                else if (extendedCount >= 4) detected = 'OPEN';
 
-                // 连续 2 帧确认同一手势，防止瞬间手型过渡误触
-                if (detected === this.pendingGesture) {
-                    this.pendingCount++;
-                } else {
-                    this.pendingGesture = detected;
-                    this.pendingCount = 1;
-                }
+                if (detected === this.pendingGesture) this.pendingCount++;
+                else { this.pendingGesture = detected; this.pendingCount = 1; }
                 if (this.pendingCount < 2) return;
 
                 const now = Date.now();
                 if (now - this.lastGestureTime < 650) return;
 
                 if (detected === 'PINCH') {
-                    if (this.badgeEl) this.badgeEl.textContent = '👌 捏合：抓取拍立得照片';
+                    if (this.badgeEl) this.badgeEl.textContent = '👌 捏合：抓取最近照片';
                     if (APP_STATE.mode !== 'FOCUS') {
-                        this.sceneApp.setMode('FOCUS');
+                        this.sceneApp.setMode('FOCUS', this.sceneApp.getClosestPhotoIndex());
                         this.lastGestureTime = now;
                     }
                 } else if (detected === 'FIST') {
-                    if (this.badgeEl) this.badgeEl.textContent = '✊ 握拳：聚合圣诞树';
-                    if (APP_STATE.mode !== 'TREE') {
-                        this.sceneApp.setMode('TREE');
+                    if (this.badgeEl) this.badgeEl.textContent = '✊ 握拳：聚成元旦金蛋';
+                    if (APP_STATE.mode !== 'EGG') {
+                        this.sceneApp.setMode('EGG');
                         this.lastGestureTime = now;
                     }
                 } else if (detected === 'OPEN') {
@@ -1828,158 +1764,82 @@
          * ----------------------------------------------------------------------------
          */
         window.addEventListener('DOMContentLoaded', () => {
-            const musicBox = new WebAudioMusicBox();
+            const music = new OfflineNewYearMusic();
             const btnMusic = document.getElementById('btn-music');
-            const musicIcon = document.getElementById('music-icon');
-            const musicLabel = document.getElementById('music-label');
 
-            function syncMusicButtonUI(playing) {
-                if (playing) {
-                    btnMusic.classList.add('active');
-                    musicIcon.textContent = '🎶';
-                    musicLabel.textContent = '播放中';
-                } else {
-                    btnMusic.classList.remove('active');
-                    musicIcon.textContent = '🎵';
-                    musicLabel.textContent = '八音盒';
-                }
-            }
-
-            musicBox.start();
-            syncMusicButtonUI(true);
+            btnMusic.addEventListener('click', () => music.toggle(false));
 
             document.addEventListener('WeixinJSBridgeReady', () => {
-                if (!musicBox.userMuted) {
-                    musicBox.initContext();
-                    if (!musicBox.isPlaying) musicBox.start();
-                    syncMusicButtonUI(true);
-                }
+                if (!music.muted) music.toggle(true);
             }, false);
 
-            const unlockAudioOnFirstGesture = () => {
-                if (!musicBox.userMuted) {
-                    musicBox.initContext();
-                    if (!musicBox.isPlaying) musicBox.start();
-                    syncMusicButtonUI(true);
-                }
-                if (musicBox.ctx && musicBox.ctx.state === 'running') {
-                    ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
-                        window.removeEventListener(evt, unlockAudioOnFirstGesture);
-                    });
-                }
+            const unlockAudio = (e) => {
+                if (music.muted || e.target.closest?.('#btn-music')) return;
+                if (!music.player || music.ctx?.state !== 'running') music.toggle(true);
             };
-            ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
-                window.addEventListener(evt, unlockAudioOnFirstGesture, { passive: true });
-            });
-
-            btnMusic.addEventListener('click', () => {
-                const isPlaying = musicBox.toggle();
-                syncMusicButtonUI(isPlaying);
-                if (isPlaying) showToast('🎶 已开启八音盒圣诞旋律');
-            });
+            ['pointerdown', 'keydown', 'touchstart'].forEach(evt => window.addEventListener(evt, unlockAudio, { passive: true }));
+            setTimeout(() => { if (!music.muted && (!music.player || music.ctx?.state !== 'running')) music.toggle(true); }, 2500);
 
             const uiWrapper = document.getElementById('ui-wrapper');
             const iconEyeOpen = document.getElementById('icon-eye-open');
             const iconEyeClosed = document.getElementById('icon-eye-closed');
-
-            function toggleUIVisibility() {
+            const toggleUI = () => {
                 APP_STATE.uiHidden = !APP_STATE.uiHidden;
                 uiWrapper.classList.toggle('ui-hidden', APP_STATE.uiHidden);
                 iconEyeOpen.classList.toggle('hidden', APP_STATE.uiHidden);
                 iconEyeClosed.classList.toggle('hidden', !APP_STATE.uiHidden);
-            }
+            };
+            document.getElementById('btn-toggle-ui').addEventListener('click', toggleUI);
 
-            document.getElementById('btn-toggle-ui').addEventListener('click', toggleUIVisibility);
-
-            // 左上角标题卡片支持点击直接编辑并自动保存
             const titleCardBox = document.getElementById('title-card-box');
             const mainTitleEl = document.getElementById('main-title-text');
             const subTitleEl = document.getElementById('sub-title-text');
+            const savedMain = localStorage.getItem('ny2027_custom_main_title');
+            const savedSub = localStorage.getItem('ny2027_custom_sub_title');
+            if (savedMain) { mainTitleEl.textContent = savedMain; document.title = savedMain; }
+            if (savedSub) subTitleEl.textContent = savedSub;
 
-            const savedMainTitle = localStorage.getItem('xmas_custom_main_title');
-            const savedSubTitle = localStorage.getItem('xmas_custom_sub_title');
-            if (savedMainTitle) {
-                mainTitleEl.textContent = savedMainTitle;
-                document.title = savedMainTitle;
-            }
-            if (savedSubTitle) subTitleEl.textContent = savedSubTitle;
-
-            function enableInlineEdit(el, storageKey, isMain) {
-                el.contentEditable = 'true';
-                el.classList.add('editing-active');
-                el.focus();
-
-                const finishEdit = () => {
-                    el.contentEditable = 'false';
-                    el.classList.remove('editing-active');
+            const enableEdit = (el, key, isMain) => {
+                el.contentEditable = 'true'; el.classList.add('editing-active'); el.focus();
+                const finish = () => {
+                    el.contentEditable = 'false'; el.classList.remove('editing-active');
                     const val = el.textContent.trim();
-                    if (val) {
-                        localStorage.setItem(storageKey, val);
-                        if (isMain) document.title = val;
-                        showToast('✨ 专属祝福标题已保存');
-                    }
+                    if (val) { localStorage.setItem(key, val); if (isMain) document.title = val; showToast('✨ 专属新年祝福已保存'); }
                 };
+                el.onblur = finish;
+                el.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } };
+            };
+            mainTitleEl.addEventListener('click', (e) => { e.stopPropagation(); if (mainTitleEl.contentEditable !== 'true') enableEdit(mainTitleEl, 'ny2027_custom_main_title', true); });
+            subTitleEl.addEventListener('click', (e) => { e.stopPropagation(); if (subTitleEl.contentEditable !== 'true') enableEdit(subTitleEl, 'ny2027_custom_sub_title', false); });
+            titleCardBox.addEventListener('click', () => { if (mainTitleEl.contentEditable !== 'true') enableEdit(mainTitleEl, 'ny2027_custom_main_title', true); });
 
-                el.onblur = finishEdit;
-                el.onkeydown = (ev) => {
-                    if (ev.key === 'Enter') {
-                        ev.preventDefault();
-                        el.blur();
-                    }
-                };
-            }
-
-            mainTitleEl.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (mainTitleEl.contentEditable !== 'true') enableInlineEdit(mainTitleEl, 'xmas_custom_main_title', true);
-            });
-            subTitleEl.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (subTitleEl.contentEditable !== 'true') enableInlineEdit(subTitleEl, 'xmas_custom_sub_title', false);
-            });
-            titleCardBox.addEventListener('click', () => {
-                if (mainTitleEl.contentEditable !== 'true') enableInlineEdit(mainTitleEl, 'xmas_custom_main_title', true);
-            });
-
-            // 等待 Three.js 极速节点加载完毕后立即启动 3D 圣诞树
             window.onThreeReady(() => {
-                const sceneApp = new ChristmasSceneApp('canvas-container');
+                const sceneApp = new NewYearEggSceneApp('canvas-container');
                 const gestureCtrl = new HandGestureController(sceneApp);
 
-                document.getElementById('mode-tree').addEventListener('click', () => sceneApp.setMode('TREE'));
+                document.getElementById('mode-egg').addEventListener('click', () => sceneApp.setMode('EGG'));
                 document.getElementById('mode-scatter').addEventListener('click', () => sceneApp.setMode('SCATTER'));
                 document.getElementById('mode-wall').addEventListener('click', () => sceneApp.setMode('PHOTO_WALL'));
-                document.getElementById('btn-exit-focus').addEventListener('click', () => {
-                    sceneApp.setMode(APP_STATE.previousMode || 'TREE');
-                });
+                document.getElementById('btn-fireworks').addEventListener('click', () => sceneApp.launchFireworkShow());
+                document.getElementById('btn-exit-focus').addEventListener('click', () => sceneApp.setMode(APP_STATE.previousMode || 'EGG'));
 
                 const fileInput = document.getElementById('photo-upload-input');
-                fileInput.addEventListener('change', (e) => {
-                    sceneApp.handleUploadedFiles(e.target.files);
-                    fileInput.value = '';
-                });
+                fileInput.addEventListener('change', (e) => { sceneApp.handleUploadedFiles(e.target.files); fileInput.value = ''; });
 
                 const btnSpin = document.getElementById('btn-spin');
                 const spinLabel = document.getElementById('spin-label');
                 const spinIcon = document.getElementById('spin-icon');
                 btnSpin.addEventListener('click', () => {
                     APP_STATE.spinLevel = (APP_STATE.spinLevel + 1) % 3;
-                    if (APP_STATE.spinLevel === 0) {
-                        spinIcon.textContent = '⏸️';
-                        spinLabel.textContent = '旋转: 暂停';
-                    } else if (APP_STATE.spinLevel === 1) {
-                        spinIcon.textContent = '💫';
-                        spinLabel.textContent = '旋转: 正常';
-                    } else {
-                        spinIcon.textContent = '⚡';
-                        spinLabel.textContent = '旋转: 快速';
-                    }
+                    if (APP_STATE.spinLevel === 0) { spinIcon.textContent = '⏸️'; spinLabel.textContent = '旋转: 暂停'; }
+                    else if (APP_STATE.spinLevel === 1) { spinIcon.textContent = '💫'; spinLabel.textContent = '旋转: 正常'; }
+                    else { spinIcon.textContent = '⚡'; spinLabel.textContent = '旋转: 快速'; }
                 });
 
                 window.addEventListener('keydown', (e) => {
-                    if (e.key === 'h' || e.key === 'H') toggleUIVisibility();
-                    else if (e.key === 'Escape' && APP_STATE.mode === 'FOCUS') sceneApp.setMode(APP_STATE.previousMode || 'TREE');
-                    else if (e.key === '1') sceneApp.setMode('TREE');
+                    if (e.key === 'h' || e.key === 'H') toggleUI();
+                    else if (e.key === 'Escape' && APP_STATE.mode === 'FOCUS') sceneApp.setMode(APP_STATE.previousMode || 'EGG');
+                    else if (e.key === '1') sceneApp.setMode('EGG');
                     else if (e.key === '2') sceneApp.setMode('SCATTER');
                     else if (e.key === '3') sceneApp.setMode('PHOTO_WALL');
                 });
@@ -1988,21 +1848,16 @@
                 const camIndicator = document.getElementById('cam-indicator');
                 const camBtnText = document.getElementById('cam-btn-text');
                 const cameraPanel = document.getElementById('camera-panel');
-
                 btnCamera.addEventListener('click', async () => {
                     if (!APP_STATE.cameraActive) {
                         if (btnCamera.dataset.loading === '1') return;
                         btnCamera.dataset.loading = '1';
                         camBtnText.textContent = '启动中...';
-                        // 点击后立即显示小窗，方便实时看到加载进度
                         cameraPanel.classList.remove('hidden');
-
                         const ok = await gestureCtrl.start();
                         btnCamera.dataset.loading = '0';
-
                         if (ok) {
-                            btnCamera.classList.add('active');
-                            camIndicator.classList.add('on');
+                            btnCamera.classList.add('active'); camIndicator.classList.add('on');
                             camBtnText.textContent = '关闭手势';
                             showToast('✨ 摄像头手势控制已开启！');
                         } else {
@@ -2011,8 +1866,7 @@
                         }
                     } else {
                         gestureCtrl.stop();
-                        btnCamera.classList.remove('active');
-                        camIndicator.classList.remove('on');
+                        btnCamera.classList.remove('active'); camIndicator.classList.remove('on');
                         camBtnText.textContent = '开启手势控制';
                         cameraPanel.classList.add('hidden');
                         showToast('已关闭摄像头手势控制');
