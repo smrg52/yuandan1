@@ -1358,6 +1358,29 @@
                 return closestIdx;
             }
 
+            // 重头开始播放元旦金蛋开场动画（粒子散开 -> 金光螺旋勾勒 -> 烟花绽放）
+            replayEggIntro() {
+                this.elapsedSeq = 0;
+                this.introDone = false;
+                this.introTrailHistory = [];
+                if (this.introCoreSprite) this.introCoreSprite.material.opacity = 0;
+                if (this.introTrailSprites) this.introTrailSprites.forEach(sp => { sp.material.opacity = 0; });
+
+                // 将粒子与丝带重置到星云散开状态，重新汇聚成金蛋
+                [this.eggParticles, this.ribbonPoints].forEach((pointsObj) => {
+                    if (!pointsObj) return;
+                    const posAttr = pointsObj.geometry.attributes.position;
+                    const arr = posAttr.array;
+                    const scatterArr = pointsObj.geometry.userData.scatterPositions;
+                    for (let i = 0; i < arr.length; i++) {
+                        arr[i] = scatterArr[i];
+                    }
+                    posAttr.needsUpdate = true;
+                });
+
+                this.setMode('EGG');
+            }
+
             setMode(newMode, photoIndex = -1) {
                 this.ensurePhotosLoaded();
                 if (newMode === 'FOCUS') {
@@ -1817,7 +1840,9 @@
                 const sceneApp = new NewYearEggSceneApp('canvas-container');
                 const gestureCtrl = new HandGestureController(sceneApp);
 
-                document.getElementById('mode-egg').addEventListener('click', () => sceneApp.setMode('EGG'));
+                document.getElementById('mode-egg').addEventListener('click', () => {
+                    sceneApp.replayEggIntro();
+                });
                 document.getElementById('mode-scatter').addEventListener('click', () => sceneApp.setMode('SCATTER'));
                 document.getElementById('mode-wall').addEventListener('click', () => sceneApp.setMode('PHOTO_WALL'));
                 document.getElementById('btn-fireworks').addEventListener('click', () => sceneApp.launchFireworkShow());
